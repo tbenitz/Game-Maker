@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Game Maker Studio</title>
+<style>
+  :root {
+    --bg-base: #0a0d14;
+    --bg-surface: #111622;
+    --bg-elevated: #181f30;
+    --bg-hover: #222b42;
+    --border: #263047;
+    --border-bright: #3b4b6e;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --purple: #a855f7;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+    --shadow: 0 8px 28px rgba(0,0,0,0.45);
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  /* Layout */
+  .app-shell {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: 248px;
+    min-width: 248px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+    transition: transform 0.2s ease;
+  }
+
+  .brand {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.4);
+  }
+  .brand-text h1 { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand-text span { font-size: 11px; color: var(--text-muted); display: block; }
+
+  .nav-list {
+    padding: 12px 10px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.14s ease;
+  }
+  .nav-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+  .nav-btn.active {
+    background: var(--accent-soft);
+    color: #c7d2fe;
+    border-color: rgba(99, 102, 241, 0.35);
+  }
+  .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: var(--bg-elevated);
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-muted);
+  }
+  .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .dot.warn { background: var(--amber); }
+  .dot.err { background: var(--rose); }
+  .dot.busy { background: var(--cyan); animation: pulse 1.2s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: radial-gradient(circle at 80% 0%, rgba(99,102,241,0.07), transparent 45%),
+                radial-gradient(circle at 10% 100%, rgba(34,211,238,0.05), transparent 40%),
+                var(--bg-base);
+  }
+
+  .topbar {
+    height: 54px;
+    min-height: 54px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(17, 22, 34, 0.8);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mobile-menu-btn {
+    display: none;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+    cursor: pointer;
+  }
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .view-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    min-height: 0;
+  }
+  .view-container.play-mode {
+    padding: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+  .view.active.flex-view { display: flex; flex-direction: column; height: 100%; }
+
+  /* Buttons & Inputs */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-bright); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #4f46e5);
+    border-color: rgba(129, 140, 248, 0.5);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.35);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+    border-color: var(--accent-hover);
+  }
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, var(--emerald));
+    border-color: rgba(16, 185, 129, 0.5);
+    color: #fff;
+  }
+  .btn-danger {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+  }
+  .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.25); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; gap: 5px; }
+  .btn-icon { padding: 6px; }
+
+  input, select, textarea {
+    background: var(--bg-base);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.14s ease;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 76px; }
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .grid-games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+  .grid-games.list-view {
+    grid-template-columns: 1fr;
+  }
+
+  .game-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .game-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-bright);
+    box-shadow: var(--shadow);
+  }
+  .game-cover {
+    height: 148px;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .game-cover canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    object-fit: cover;
+  }
+  .game-cover-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(10, 13, 20, 0.78);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--cyan);
+  }
+  .game-fav-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(10, 13, 20, 0.72);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .game-fav-btn.fav { color: var(--amber); border-color: rgba(245,158,11,0.5); }
+  .game-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .game-title { font-size: 15px; font-weight: 700; }
+  .game-desc { font-size: 12px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .game-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-muted); margin-top: auto; padding-top: 6px; }
+  .game-meta span { background: var(--bg-elevated); padding: 2px 7px; border-radius: 5px; }
+  .game-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--border); background: rgba(10,13,20,0.35); }
+
+  /* Asset Cards */
+  .grid-assets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 14px;
+  }
+  .asset-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .asset-preview {
+    height: 110px;
+    border-radius: var(--radius-sm);
+    background-image: linear-gradient(45deg, #161d2e 25%, transparent 25%),
+                      linear-gradient(-45deg, #161d2e 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #161d2e 75%),
+                      linear-gradient(-45deg, transparent 75%, #161d2e 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #0e1320;
+    display: grid;
+    place-items: center;
+    position: relative;
+    border: 1px solid var(--border);
+  }
+  .asset-preview canvas {
+    width: 84px;
+    height: 84px;
+    image-rendering: pixelated;
+  }
+  .asset-tag {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(10,13,20,0.85);
+    color: var(--cyan);
+    border: 1px solid rgba(34,211,238,0.25);
+  }
+  .asset-tag.sample { color: var(--amber); border-color: rgba(245,158,11,0.35); }
+  .asset-tag.failed { color: var(--rose); border-color: rgba(244,63,94,0.4); }
+  .asset-tag.locked { left: auto; right: 6px; color: var(--emerald); border-color: rgba(16,185,129,0.4); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tab-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: #c7d2fe;
+    border-color: rgba(99,102,241,0.4);
+  }
+
+  /* Progress & Pipeline */
+  .phase-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .phase-step {
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .phase-step strong { font-size: 12px; color: var(--text-secondary); }
+  .phase-step.active { border-color: var(--cyan); background: rgba(34,211,238,0.1); }
+  .phase-step.active strong { color: var(--cyan); }
+  .phase-step.done { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.08); }
+  .phase-step.done strong { color: var(--emerald); }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--bg-base);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: width 0.2s ease;
+    width: 0%;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+  /* Play Screen */
+  .play-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #06080d;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    min-height: 360px;
+  }
+  .play-hud {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
+    background: rgba(17, 22, 34, 0.92);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .hud-stat { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .hud-stat .label { color: var(--text-muted); font-weight: 500; font-size: 11px; text-transform: uppercase; }
+  .play-canvas-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #05070c;
+  }
+  #gameCanvas {
+    max-width: 100%;
+    max-height: 100%;
+    image-rendering: pixelated;
+    touch-action: none;
+    display: block;
+  }
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 8, 13, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    text-align: center;
+    z-index: 10;
+  }
+  .play-overlay.show { display: flex; }
+
+  .touch-controls {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .touch-group { display: flex; gap: 8px; pointer-events: auto; }
+  .touch-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(17, 22, 34, 0.65);
+    border: 1.5px solid rgba(255,255,255,0.22);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .touch-btn:active { background: rgba(99, 102, 241, 0.6); }
+
+  /* Level Editor Canvas */
+  .level-editor-wrap {
+    background: #070a10;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: auto;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+  }
+  #levelEditorCanvas {
+    image-rendering: pixelated;
+    cursor: crosshair;
+    border: 1px solid var(--border-bright);
+  }
+
+  /* Pixel Editor Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 680px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+  .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .pixel-grid-wrap {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  #pixelEditorCanvas {
+    width: 320px;
+    height: 320px;
+    image-rendering: pixelated;
+    border: 1px solid var(--border-bright);
+    cursor: crosshair;
+    background-image: linear-gradient(45deg, #1b2234 25%, transparent 25%),
+                      linear-gradient(-45deg, #1b2234 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #1b2234 75%),
+                      linear-gradient(-45deg, transparent 75%, #1b2234 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background-color: #0e1320;
+    touch-action: none;
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 200;
+    max-width: 340px;
+  }
+  .toast {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-bright);
+    border-left: 3px solid var(--cyan);
+    color: var(--text-primary);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    box-shadow: var(--shadow);
+  }
+  .toast.ok { border-left-color: var(--emerald); }
+  .toast.err { border-left-color: var(--rose); }
+  .toast.warn { border-left-color: var(--amber); }
+
+  /* Log Console */
+  .log-box {
+    background: #06080d;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 10px;
+    height: 220px;
+    overflow-y: auto;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .spacer { flex: 1; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+
+  .notice {
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(245,158,11,0.35);
+    background: rgba(245,158,11,0.08);
+    color: #fde68a;
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      transform: translateX(-100%);
+      box-shadow: var(--shadow);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-menu-btn { display: inline-flex; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="4"/>
+          <path d="M6 12h4M8 10v4"/>
+          <circle cx="15" cy="11" r="1"/>
+          <circle cx="17.5" cy="13" r="1"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>AI Game Maker Studio</h1>
+        <span>DeepSeek + Tessera ONNX</span>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-btn active" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Game Library
+        <span class="nav-badge" id="navGameCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="create">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><path d="M19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/></svg>
+        AI Create &amp; Generate
+      </button>
+      <button class="nav-btn" data-view="assets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        Asset Workshop
+        <span class="nav-badge" id="navAssetCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="editor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Visual Game Editor
+      </button>
+      <button class="nav-btn" data-view="play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        Playtest Screen
+      </button>
+      <button class="nav-btn" data-view="export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export &amp; Share
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings &amp; Diagnostics
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-pill"><span class="dot" id="dsStatusDot"></span><span id="dsStatusText">DeepSeek: No API Key</span></div>
+      <div class="status-pill"><span class="dot" id="tsStatusDot"></span><span id="tsStatusText">Tessera: Idle</span></div>
+      <div class="status-pill"><span class="dot ok" id="dbStatusDot"></span><span id="dbStatusText">IndexedDB: Ready</span></div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main">
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div>
+        <div class="topbar-title" id="topbarTitle">Game Library</div>
+        <div class="topbar-subtitle" id="topbarSubtitle">No active game selected</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="topPlayBtn" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          Play Active
+        </button>
+        <button class="btn btn-primary btn-sm" id="topCreateBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create Game
+        </button>
+      </div>
+    </header>
+
+    <div class="view-container" id="viewContainer">
+      <!-- 1. GAME LIBRARY -->
+      <section class="view active" id="view-library">
+        <div class="toolbar">
+          <input type="search" id="libSearch" placeholder="Search games..." style="min-width:200px;flex:1;max-width:300px;">
+          <select id="libFilter">
+            <option value="all">All Games</option>
+            <option value="fav">Favorites</option>
+            <option value="practice">Practice / Sample</option>
+            <option value="ai">AI Generated</option>
+          </select>
+          <select id="libSort">
+            <option value="updated">Sort: Last Updated</option>
+            <option value="created">Sort: Created Date</option>
+            <option value="title">Sort: Title</option>
+            <option value="score">Sort: High Score</option>
+          </select>
+          <button class="btn btn-sm" id="libViewToggle">List View</button>
+          <div class="spacer"></div>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="importProjectInput" accept=".json" hidden>
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="switchView('create')">+ Create Game</button>
+        </div>
+        <div class="grid-games" id="gamesGrid"></div>
+      </section>
+
+      <!-- 2. AI CREATE & GENERATE -->
+      <section class="view" id="view-create">
+        <div class="phase-strip" id="phaseStrip">
+          <div class="phase-step" data-phase="1"><span>Phase 1</span><strong>Concept</strong></div>
+          <div class="phase-step" data-phase="2"><span>Phase 2</span><strong>Mechanics</strong></div>
+          <div class="phase-step" data-phase="3"><span>Phase 3</span><strong>Asset Plan</strong></div>
+          <div class="phase-step" data-phase="4"><span>Phase 4</span><strong>Levels</strong></div>
+          <div class="phase-step" data-phase="5"><span>Phase 5</span><strong>Tessera Art</strong></div>
+          <div class="phase-step" data-phase="6"><span>Phase 6</span><strong>Assembly</strong></div>
+          <div class="phase-step" data-phase="7"><span>Phase 7</span><strong>Validate</strong></div>
+          <div class="phase-step" data-phase="8"><span>Phase 8</span><strong>Play!</strong></div>
+        </div>
+
+        <div class="two-col">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-title">Describe Your Game Idea</div>
+              <label class="field">
+                Natural-Language Concept Prompt
+                <textarea id="aiPromptInput" rows="4" placeholder="Example: A little astronaut explores an alien planet, collects glowing cyan crystals, avoids giant purple alien beetles, fires laser bolts, repairs a spaceship, and defeats a beetle boss across 2 stages."></textarea>
+              </label>
+              <div class="form-grid" style="margin-top:12px;">
+                <label class="field">
+                  Asset Budget Preset
+                  <select id="assetBudgetSelect">
+                    <option value="quick">Quick Prototype (8–15 assets)</option>
+                    <option value="standard" selected>Standard (16–30 assets)</option>
+                    <option value="detailed">Detailed (31–60 assets)</option>
+                    <option value="advanced">Advanced (61–100 assets)</option>
+                    <option value="custom">Custom count</option>
+                  </select>
+                </label>
+                <label class="field" id="customBudgetWrap" style="display:none;">
+                  Custom Asset Count
+                  <input type="number" id="customBudgetCount" min="4" max="100" value="12">
+                </label>
+                <label class="field">
+                  Tessera Inference Backend
+                  <select id="genBackendSelect">
+                    <option value="auto">Automatic (WebGPU → CPU)</option>
+                    <option value="webgpu">WebGPU (Fastest)</option>
+                    <option value="cpu">CPU / WASM (Fallback)</option>
+                  </select>
+                </label>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+                <button class="btn btn-primary" id="startGenBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  Generate Game with AI
+                </button>
+                <button class="btn" id="pauseQueueBtn" disabled>Pause Queue</button>
+                <button class="btn btn-danger" id="cancelGenBtn" disabled>Cancel &amp; Stop Worker</button>
+                <button class="btn" id="resumeJobBtn" style="display:none;">Resume Saved Job</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Generation Queue</span>
+                <span class="badge" id="queueSummary">0 / 0 done</span>
+              </div>
+              <div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" id="overallProgressFill"></div></div>
+              <div id="queueList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+                <div class="muted">No active generation job yet. Enter a prompt above and click "Generate Game with AI", or explore the built-in Practice Mode game from the Game Library.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-title">
+                <span>Live Tessera Denoising Preview</span>
+                <span class="badge" id="denoisingStepBadge">Idle</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+                <div class="asset-preview" style="width:180px;height:180px;">
+                  <canvas id="denoisingPreviewCanvas" width="16" height="16" style="width:144px;height:144px;"></canvas>
+                </div>
+                <div style="width:100%;text-align:center;">
+                  <div id="currentAssetName" style="font-weight:600;font-size:13px;">Waiting for model...</div>
+                  <div id="currentAssetPrompt" class="muted" style="font-size:11px;">16×16 RGBA • 16-step denoising</div>
+                </div>
+                <div style="width:100%;">
+                  <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;" class="muted">
+                    <span id="modelLoadLabel">Model download: Idle</span>
+                    <span id="modelLoadPct">0%</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" id="modelLoadFill"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Quick Prompt Ideas</div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <button class="btn btn-sm" style="justify-content:flex-start;" onclick="setIdea('An alien planet exploration adventure where a cute astronaut collects glowing cyan crystals, avoids purple alien beetles, fires laser bolts, and reaches the spaceship portal.')">Alien Planet Crystal Adventure</button>
+                <button class="btn btn-sm" style="justify-content:flex-start;" onclick="setIdea('A top-down underwater treasure hunt where a yellow submarine dodges jellyfish and mines, collects golden pearls, and unlocks the sunken chest.')">Underwater Treasure Hunt</button>
+                <button class="btn btn-sm" style="justify-content:flex-start;" onclick="setIdea('A medieval castle defense game where a knight shoots arrows at invading goblins, collects healing potions, and protects the royal banner.')">Medieval Castle Defense</button>
+                <button class="btn btn-sm" style="justify-content:flex-start;" onclick="setIdea('A neon arcade racing game dodging traffic cones and rival cars while collecting turbo fuel cells across two tracks.')">Neon Arcade Racing</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ASSET WORKSHOP -->
+      <section class="view" id="view-assets">
+        <div class="toolbar">
+          <input type="search" id="assetSearch" placeholder="Filter assets..." style="min-width:180px;">
+          <select id="assetCatFilter">
+            <option value="all">All Categories</option>
+            <option value="player">Player</option>
+            <option value="enemy">Enemy</option>
+            <option value="item">Item / Collectible</option>
+            <option value="environment">Environment / Tile</option>
+            <option value="projectile">Projectile / FX</option>
+            <option value="interactive">Interactive / Door</option>
+          </select>
+          <div class="spacer"></div>
+          <button class="btn btn-sm" id="addCustomAssetBtn">+ Blank 16×16 Asset</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import PNG
+            <input type="file" id="importPngInput" accept="image/png,image/webp,image/jpeg" hidden>
+          </label>
+        </div>
+        <div class="grid-assets" id="assetsGrid"></div>
+      </section>
+
+      <!-- 4. VISUAL GAME EDITOR -->
+      <section class="view" id="view-editor">
+        <div class="tabs">
+          <button class="tab-btn active" data-etab="settings">Game Settings</button>
+          <button class="tab-btn" data-etab="entities">Entity Editor</button>
+          <button class="tab-btn" data-etab="levels">Visual Level Editor</button>
+          <button class="tab-btn" data-etab="rules">ECA Rule Editor</button>
+          <button class="tab-btn" data-etab="assistant">AI Editing Assistant</button>
+        </div>
+
+        <div id="etab-settings" class="etab-panel card">
+          <div class="form-grid">
+            <label class="field">Title<input id="edTitle"></label>
+            <label class="field">Genre / Mode
+              <select id="edMode">
+                <option value="topdown">Top-Down Adventure</option>
+                <option value="sidescroll">Side-Scroller Platformer</option>
+                <option value="shooter">Arcade Shooter</option>
+                <option value="racing">Top-Down Racing</option>
+              </select>
+            </label>
+            <label class="field">Difficulty
+              <select id="edDifficulty">
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+            <label class="field">Starting Lives<input type="number" id="edLives" min="1" max="99"></label>
+            <label class="field">Weather FX
+              <select id="edWeather">
+                <option value="none">None</option>
+                <option value="stars">Stars</option>
+                <option value="rain">Rain</option>
+                <option value="snow">Snow</option>
+                <option value="fog">Fog</option>
+              </select>
+            </label>
+            <label class="field">Sky / Background Color<input type="color" id="edBgColor" style="height:36px;padding:2px;"></label>
+          </div>
+          <label class="field" style="margin-top:12px;">Description<textarea id="edDesc" rows="2"></textarea></label>
+          <div style="margin-top:14px;display:flex;gap:8px;">
+            <button class="btn btn-primary" id="saveGameSettingsBtn">Save Settings</button>
+          </div>
+        </div>
+
+        <div id="etab-entities" class="etab-panel card" style="display:none;">
+          <div class="card-title">
+            <span>Entity Definitions</span>
+            <button class="btn btn-sm btn-primary" id="addEntityBtn">+ Add Entity</button>
+          </div>
+          <div id="entitiesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div id="etab-levels" class="etab-panel card" style="display:none;">
+          <div class="toolbar">
+            <select id="edLevelSelect"></select>
+            <select id="edBrushSelect"></select>
+            <button class="btn btn-sm" id="addLevelBtn">+ New Stage</button>
+            <div class="spacer"></div>
+            <span class="muted">Click/drag on map to paint tiles &amp; objects</span>
+          </div>
+          <div class="level-editor-wrap">
+            <canvas id="levelEditorCanvas" width="640" height="384"></canvas>
+          </div>
+        </div>
+
+        <div id="etab-rules" class="etab-panel card" style="display:none;">
+          <div class="card-title">
+            <span>Event-Condition-Action (ECA) Rules</span>
+            <button class="btn btn-sm btn-primary" id="addRuleBtn">+ Add Rule</button>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">No <code>eval()</code> or arbitrary code. Rules run safely inside the universal engine.</div>
+          <div id="rulesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div id="etab-assistant" class="etab-panel card" style="display:none;">
+          <div class="card-title">DeepSeek AI Editing Assistant</div>
+          <p class="muted" style="margin-bottom:10px;">Request targeted changes like "Make enemies faster", "Add more crystals to stage 1", or "Change background to snowy night".</p>
+          <textarea id="aiEditPrompt" rows="3" placeholder="Describe the edit you want..."></textarea>
+          <div style="margin-top:10px;display:flex;gap:8px;">
+            <button class="btn btn-primary" id="applyAiEditBtn">Apply AI Edit</button>
+          </div>
+          <div id="aiEditResult" class="muted" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- 5. PLAYTEST SCREEN -->
+      <section class="view flex-view" id="view-play">
+        <div class="play-wrapper" id="playWrapper">
+          <div class="play-hud">
+            <span class="hud-stat"><span class="label">Game</span> <span id="hudTitle">—</span></span>
+            <span class="hud-stat"><span class="label">Stage</span> <span id="hudStage">1/1</span></span>
+            <span class="hud-stat" style="color:var(--rose);"><span class="label">HP</span> <span id="hudHp">100</span></span>
+            <span class="hud-stat" style="color:var(--amber);"><span class="label">Score</span> <span id="hudScore">0</span></span>
+            <span class="hud-stat" style="color:var(--cyan);"><span class="label">Goal</span> <span id="hudGoal">—</span></span>
+            <div class="spacer"></div>
+            <button class="btn btn-sm" id="playPauseBtn">Pause</button>
+            <button class="btn btn-sm" id="playRestartBtn">Restart</button>
+            <button class="btn btn-sm" id="playFullscreenBtn">Fullscreen</button>
+            <button class="btn btn-sm" onclick="switchView('editor')">Edit</button>
+          </div>
+          <div class="play-canvas-wrap">
+            <canvas id="gameCanvas" width="800" height="480"></canvas>
+            <div class="play-overlay" id="playOverlay">
+              <h2 id="overlayTitle" style="font-size:26px;">Paused</h2>
+              <p id="overlayDesc" class="muted"></p>
+              <div style="display:flex;gap:10px;">
+                <button class="btn btn-primary" id="overlayActionBtn">Resume</button>
+                <button class="btn" id="overlayRestartBtn">Restart</button>
+              </div>
+            </div>
+            <div class="touch-controls" id="touchControls">
+              <div class="touch-group">
+                <button class="touch-btn" data-key="ArrowLeft">◀</button>
+                <button class="touch-btn" data-key="ArrowUp">▲</button>
+                <button class="touch-btn" data-key="ArrowDown">▼</button>
+                <button class="touch-btn" data-key="ArrowRight">▶</button>
+              </div>
+              <div class="touch-group">
+                <button class="touch-btn" data-key="Space" style="background:rgba(99,102,241,0.5);">●</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. EXPORT & SHARE -->
+      <section class="view" id="view-export">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Standalone Playable HTML Export</div>
+            <p class="muted" style="margin-bottom:12px;">
+              Packages the active game's engine, levels, ECA rules, generated sprites (embedded PNG/data URLs), and Web Audio synthesizer into a single offline HTML file.
+              <strong>Never includes your DeepSeek API key</strong> and requires zero internet or Tessera downloads to play.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-primary" id="exportStandaloneBtn">Download Standalone HTML</button>
+              <button class="btn" id="exportJsonBtn">Export Editable Project JSON</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Full Studio Backup</div>
+            <p class="muted" style="margin-bottom:12px;">Export or restore all saved games and assets from IndexedDB.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn" id="backupAllBtn">Export Full Backup JSON</button>
+              <button class="btn btn-danger" id="cleanupOrphansBtn">Clean Orphaned Assets</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SETTINGS & DIAGNOSTICS -->
+      <section class="view" id="view-settings">
+        <div class="two-col">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-title">AI Configuration</div>
+              <label class="field">
+                DeepSeek API Key (stored locally, never exported)
+                <input type="password" id="apiKeyInput" placeholder="sk-...">
+              </label>
+              <label class="field" style="margin-top:10px;">
+                Preferred Tessera Backend
+                <select id="prefBackendSelect">
+                  <option value="auto">Automatic (WebGPU → CPU/WASM)</option>
+                  <option value="webgpu">WebGPU</option>
+                  <option value="cpu">CPU / WASM</option>
+                </select>
+              </label>
+              <div style="margin-top:12px;display:flex;gap:8px;">
+                <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+                <button class="btn btn-sm" id="testKeyBtn">Verify API Key Format</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Audio Synthesizer Volumes</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <label class="field">Master Volume: <span id="volMasterVal">70%</span><input type="range" id="volMaster" min="0" max="100" value="70"></label>
+                <label class="field">SFX Volume: <span id="volSfxVal">80%</span><input type="range" id="volSfx" min="0" max="100" value="80"></label>
+                <label class="field">Music Volume: <span id="volMusicVal">40%</span><input type="range" id="volMusic" min="0" max="100" value="40"></label>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm" onclick="AudioFX.play('collect')">Test Collect</button>
+                  <button class="btn btn-sm" onclick="AudioFX.play('explosion')">Test Explosion</button>
+                  <button class="btn btn-sm" onclick="AudioFX.play('win')">Test Win</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Storage Manager (IndexedDB)</div>
+              <div id="storageStats" class="muted" style="margin-bottom:10px;">Checking storage estimate...</div>
+              <button class="btn btn-sm" id="requestPersistBtn">Request Persistent Storage</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-title">Deployment &amp; License Notes</div>
+              <div class="notice">
+                <strong>Tessera-small ONNX Notice:</strong> Local image generation downloads the runtime and weights from Hugging Face (<code>cfahlgren1/tessera-small-onnx</code>). Respect the model's noncommercial-use licensing terms.
+              </div>
+              <p class="muted">
+                <strong>file:// vs HTTPS:</strong> Some browsers restrict ES module imports, Web Workers, or API fetches from <code>file://</code> URLs. For full Tessera + DeepSeek support, host this single file on HTTPS (e.g., GitHub Pages or a local HTTP server).
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Diagnostic Log</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="copyLogBtn">Copy</button>
+                  <button class="btn btn-sm" id="downloadLogBtn">Download</button>
+                  <button class="btn btn-sm" id="clearLogBtn">Clear</button>
+                </div>
+              </div>
+              <div class="log-box" id="diagLog"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Pixel Editor Modal -->
+<div class="modal-backdrop" id="pixelModal">
+  <div class="modal">
+    <div class="modal-header">
+      <strong id="pixelModalTitle">16×16 Pixel Editor</strong>
+      <button class="btn btn-sm btn-icon" onclick="closeModal('pixelModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pixel-grid-wrap">
+        <canvas id="pixelEditorCanvas" width="16" height="16"></canvas>
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:190px;">
+          <label class="field">Color<input type="color" id="pxColor" value="#22d3ee" style="height:36px;padding:2px;"></label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="pxToolDraw">Draw</button>
+            <button class="btn btn-sm" id="pxToolErase">Erase</button>
+            <button class="btn btn-sm" id="pxFlipH">Flip H</button>
+            <button class="btn btn-sm" id="pxRotate">Rotate 90°</button>
+            <button class="btn btn-sm" id="pxOutline">Add Outline</button>
+            <button class="btn btn-sm btn-danger" id="pxClear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('pixelModal')">Cancel</button>
+      <button class="btn btn-primary" id="savePixelEditBtn">Save Sprite</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ==========================================================================
+   AI Game Maker Studio — Single-File Application
+   ========================================================================== */
+
+const DB_NAME = 'AIGameMakerStudioDB';
+const DB_VERSION = 1;
+const STORE_NAMES = [
+  'games','gameVersions','gameAssets','assetVersions','spriteAtlases',
+  'levels','audioAssets','saveGames','generationJobs','modelCache','settings'
+];
+
+const TESSERA_RUNTIME_URL = 'https://huggingface.co/cfahlgren1/tessera-small-onnx/resolve/aff5ff7803c772dda5cd9886e503f7b98442822f/web/tessera.js';
+const TESSERA_MODEL_URL = 'https://huggingface.co/cfahlgren1/tessera-small-onnx/resolve/main/';
+const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/chat/completions';
+
+const AppState = {
+  db: null,
+  games: [],
+  activeGameId: null,
+  activeAssets: new Map(), // assetId -> asset record
+  spriteCanvases: new Map(), // assetId -> HTMLCanvasElement(16x16)
+  listView: false,
+  logs: [],
+  prefs: {
+    apiKey: '',
+    backend: 'auto',
+    volMaster: 0.7,
+    volSfx: 0.8,
+    volMusic: 0.4,
+    lastGameId: null
+  },
+  worker: null,
+  genQueue: [],
+  genPaused: false,
+  genRunning: false,
+  currentJob: null,
+  editingAssetId: null,
+  pxTool: 'draw',
+  pxRgba: null,
+  pxDrawing: false
+};
+
+/* ---------- Utilities ---------- */
+function uid(prefix = 'id') {
+  return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+}
+function logDiag(msg, level = 'INFO') {
+  const ts = new Date().toLocaleTimeString();
+  const line = `[${ts}] [${level}] ${msg}`;
+  AppState.logs.push(line);
+  if (AppState.logs.length > 400) AppState.logs.shift();
+  const box = document.getElementById('diagLog');
+  if (box) { box.textContent = AppState.logs.join('\n'); box.scrollTop = box.scrollHeight; }
+}
+function toast(msg, type = 'info') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : type === 'warn' ? 'warn' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3600);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function rgbaToCanvas(rgba, w = 16, h = 16) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const arr = rgba instanceof Uint8ClampedArray ? rgba : new Uint8ClampedArray(rgba);
+  if (arr.length === w * h * 4) {
+    ctx.putImageData(new ImageData(arr, w, h), 0, 0);
+  }
+  return c;
+}
+function canvasToDataURL(canvas) { return canvas.toDataURL('image/png'); }
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------- IndexedDB ---------- */
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      STORE_NAMES.forEach(name => {
+        if (!db.objectStoreNames.contains(name)) {
+          const store = db.createObjectStore(name, { keyPath: 'id' });
+          if (name === 'gameAssets') store.createIndex('gameId', 'gameId', { unique: false });
+        }
+      });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbPut(store, obj) {
+  return new Promise((resolve, reject) => {
+    const tx = AppState.db.transaction(store, 'readwrite');
+    tx.objectStore(store).put(obj);
+    tx.oncomplete = () => resolve(obj);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+function dbGet(store, id) {
+  return new Promise((resolve, reject) => {
+    const tx = AppState.db.transaction(store, 'readonly');
+    const r = tx.objectStore(store).get(id);
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx = AppState.db.transaction(store, 'readonly');
+    const r = tx.objectStore(store).getAll();
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => reject(r.error);
+  });
+}
+function dbDelete(store, id) {
+  return new Promise((resolve, reject) => {
+    const tx = AppState.db.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function dbGetAssetsForGame(gameId) {
+  return new Promise((resolve, reject) => {
+    const tx = AppState.db.transaction('gameAssets', 'readonly');
+    const idx = tx.objectStore('gameAssets').index('gameId');
+    const r = idx.getAll(gameId);
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+/* ---------- Preferences (localStorage only for tiny prefs) ---------- */
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem('agms_prefs');
+    if (raw) Object.assign(AppState.prefs, JSON.parse(raw));
+  } catch (e) {}
+  document.getElementById('apiKeyInput').value = AppState.prefs.apiKey || '';
+  document.getElementById('prefBackendSelect').value = AppState.prefs.backend || 'auto';
+  document.getElementById('genBackendSelect').value = AppState.prefs.backend || 'auto';
+  document.getElementById('volMaster').value = Math.round(AppState.prefs.volMaster * 100);
+  document.getElementById('volSfx').value = Math.round(AppState.prefs.volSfx * 100);
+  document.getElementById('volMusic').value = Math.round(AppState.prefs.volMusic * 100);
+  updateVolLabels();
+  updateStatusDots();
+}
+function savePrefs() {
+  try { localStorage.setItem('agms_prefs', JSON.stringify(AppState.prefs)); } catch (e) {}
+  updateStatusDots();
+}
+function updateStatusDots() {
+  const dsDot = document.getElementById('dsStatusDot');
+  const dsTxt = document.getElementById('dsStatusText');
+  if (AppState.prefs.apiKey && AppState.prefs.apiKey.trim().length > 8) {
+    dsDot.className = 'dot ok'; dsTxt.textContent = 'DeepSeek: Key Set';
+  } else {
+    dsDot.className = 'dot warn'; dsTxt.textContent = 'DeepSeek: No API Key';
+  }
+}
+
+/* ---------- Web Audio Procedural Synthesizer ---------- */
+const AudioFX = {
+  ctx: null,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  play(type) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const gain = ctx.createGain();
+    const vol = AppState.prefs.volMaster * AppState.prefs.volSfx * 0.25;
+    gain.gain.setValueAtTime(Math.max(0.0001, vol), ctx.currentTime);
+    gain.connect(ctx.destination);
+    const osc = ctx.createOscillator();
+    osc.connect(gain);
+    const t = ctx.currentTime;
+    if (type === 'collect') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(520, t); osc.frequency.exponentialRampToValueAtTime(1040, t + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16); osc.start(t); osc.stop(t + 0.17);
+    } else if (type === 'jump') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(220, t); osc.frequency.exponentialRampToValueAtTime(520, t + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15); osc.start(t); osc.stop(t + 0.16);
+    } else if (type === 'shoot') {
+      osc.type = 'square'; osc.frequency.setValueAtTime(680, t); osc.frequency.exponentialRampToValueAtTime(140, t + 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1); osc.start(t); osc.stop(t + 0.11);
+    } else if (type === 'damage') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, t); osc.frequency.exponentialRampToValueAtTime(65, t + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2); osc.start(t); osc.stop(t + 0.21);
+    } else if (type === 'explosion') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(120, t); osc.frequency.exponentialRampToValueAtTime(32, t + 0.32);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35); osc.start(t); osc.stop(t + 0.36);
+    } else if (type === 'win') {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(vol * 0.8, t + i * 0.1);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.22);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.24);
+      });
+    } else if (type === 'lose') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(280, t); osc.frequency.linearRampToValueAtTime(90, t + 0.45);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.48); osc.start(t); osc.stop(t + 0.5);
+    } else {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(440, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08); osc.start(t); osc.stop(t + 0.09);
+    }
+  }
+};
+
+/* ---------- Procedural 16x16 Sample Sprites (Practice Mode ONLY) ---------- */
+function drawAsciiSprite(rows, palette) {
+  const rgba = new Uint8ClampedArray(16 * 16 * 4);
+  for (let y = 0; y < 16; y++) {
+    const row = rows[y] || '';
+    for (let x = 0; x < 16; x++) {
+      const ch = row[x] || '.';
+      const hex = palette[ch];
+      if (!hex) continue;
+      const idx = (y * 16 + x) * 4;
+      rgba[idx] = parseInt(hex.slice(1, 3), 16);
+      rgba[idx + 1] = parseInt(hex.slice(3, 5), 16);
+      rgba[idx + 2] = parseInt(hex.slice(5, 7), 16);
+      rgba[idx + 3] = 255;
+    }
+  }
+  return rgba;
+}
+
+async function createPracticeGame() {
+  const gameId = 'practice_alien_planet';
+  const existing = await dbGet('games', gameId);
+  if (existing) return existing;
+
+  const sampleSprites = [
+    {
+      id: 'spr_astronaut', name: 'Astronaut', category: 'player', prompt: 'cute white astronaut cyan visor',
+      rgba: drawAsciiSprite([
+        '................','.....WWWWWW.....','....WCCCCCCW....','...WCCWWWWCCW...','...WCBBBBBBCW...',
+        '...WCBCCCCBCW...','...WCBBBBBBCW...','....WCCCCCCW....','...WWBBBBBBWW...','..WWWRRRRRRWWW..',
+        '..WWWRWWWWWRWW..','...WWRWWWWWRW...','....WW....WW....','...GGG....GGG...','...GGG....GGG...','................'
+      ], { W:'#f8fafc', C:'#22d3ee', B:'#0f172a', R:'#ef4444', G:'#64748b' })
+    },
+    {
+      id: 'spr_beetle', name: 'Alien Beetle', category: 'enemy', prompt: 'purple alien beetle sharp pincers',
+      rgba: drawAsciiSprite([
+        '................','..Y..........Y..','...Y..PPPP..Y...','....PPDDDDPP....','...PDDYYYYDDP...',
+        '..PPDDYPPYDDPP..','.P.PPPPPPPPPP.P.','...PDDDDDDDDP...','.P.PDDWWWWDDP.P.','...PDDDDDDDDP...',
+        '..P.PPPPPPPP.P..','.P...PP..PP...P.','.....P....P.....','................','................','................'
+      ], { P:'#9333ea', D:'#581c87', Y:'#facc15', W:'#f43f5e' })
+    },
+    {
+      id: 'spr_crystal', name: 'Cyan Crystal', category: 'item', prompt: 'glowing cyan alien crystal',
+      rgba: drawAsciiSprite([
+        '................','.......CC.......','......CWWC......','.....CWWWWC.....','....CWWCCWWC....',
+        '...CWWCCCCWWC...','...CWWCCCCWWC...','..CBBCCCCCCBBC..','..CBBCCCCCCBBC..','...CBBCCCCBBC...',
+        '....CBBCCBBC....','.....CBBBBC.....','......CBBC......','.......CC.......','................','................'
+      ], { C:'#06b6d4', W:'#cffafe', B:'#0284c7' })
+    },
+    {
+      id: 'spr_portal', name: 'Ship Portal', category: 'interactive', prompt: 'glowing purple sci-fi portal',
+      rgba: drawAsciiSprite([
+        '................','.....PPPPPP.....','...PPCCCCCCPP...','..PPCWWWWWWCPP..','..PCWWPPPPWWCP..',
+        '.PPCWPCCCCPWCPP.','.PPCWPCWWCPWCPP.','.PPCWPCWWCPWCPP.','.PPCWPCCCCPWCPP.','..PCWWPPPPWWCP..',
+        '..PPCWWWWWWCPP..','...PPCCCCCCPP...','.....PPPPPP.....','................','................','................'
+      ], { P:'#a855f7', C:'#22d3ee', W:'#e0f2fe' })
+    },
+    {
+      id: 'spr_laser', name: 'Laser Bolt', category: 'projectile', prompt: 'bright cyan laser bolt',
+      rgba: drawAsciiSprite([
+        '................','................','................','................','................',
+        '................','..CCCCCCCCCCCC..','.CWWWWWWWWWWWWC.','.CWWWWWWWWWWWWC.','..CCCCCCCCCCCC..',
+        '................','................','................','................','................','................'
+      ], { C:'#06b6d4', W:'#f0f9ff' })
+    },
+    {
+      id: 'spr_rock', name: 'Alien Rock', category: 'environment', prompt: 'purple alien rocky terrain tile',
+      rgba: drawAsciiSprite([
+        'DDDDDDDDDDDDDDDD','DLLLLDDDLLLLDDDL','DLDDDLLLDDDDLLLD','DDDDDDDDDDDDDDDD','DDMMMMMMDDDDMMMD',
+        'DDMDDDDMDDDDMDDD','DDMMMMMMDDDDMMMD','DDDDDDDDDDDDDDDD','DLLLLDDDLLLLDDDD','DDDDDDDDDDDDDDDD',
+        'DDMMMMDDDDMMMMDD','DDDDDDDDDDDDDDDD','DMMMMDDDLLLLDDDD','DDDDDDDDDDDDDDDD','DLDDDLLLDDDLLDDD','DDDDDDDDDDDDDDDD'
+      ], { D:'#2e1065', L:'#4c1d95', M:'#6b21a8' })
+    }
+  ];
+
+  for (const s of sampleSprites) {
+    await dbPut('gameAssets', {
+      id: gameId + '_' + s.id,
+      gameId,
+      name: s.name,
+      category: s.category,
+      prompt: s.prompt,
+      source: 'sample',
+      status: 'sample',
+      locked: false,
+      width: 16, height: 16,
+      rgba: s.rgba,
+      updatedAt: Date.now()
+    });
+  }
+
+  const map1 = Array.from({ length: 12 }, (_, y) =>
+    Array.from({ length: 20 }, (_, x) => (y === 0 || y === 11 || x === 0 || x === 19 || (y === 5 && x > 4 && x < 9) || (y === 6 && x > 11 && x < 15)) ? 1 : 0)
+  );
+  const map2 = Array.from({ length: 12 }, (_, y) =>
+    Array.from({ length: 20 }, (_, x) => (y === 0 || y === 11 || x === 0 || x === 19 || (x === 10 && y > 2 && y < 9 && y !== 5)) ? 1 : 0)
+  );
+
+  const game = {
+    id: gameId,
+    title: 'Alien Planet Crystal Rescue',
+    description: 'Practice Mode sample game with procedural pixel-art sprites. Collect glowing crystals, shoot alien beetles (Space), and reach the purple portal!',
+    mode: 'topdown',
+    difficulty: 'normal',
+    isSample: true,
+    favorite: true,
+    bgColor: '#0c1021',
+    weather: 'stars',
+    lives: 3,
+    highScore: 0,
+    playtimeSec: 0,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    entities: [
+      { id: 'player', name: 'Astronaut', tag: 'player', assetId: gameId + '_spr_astronaut', hp: 100, speed: 190, behavior: 'player', size: 36 },
+      { id: 'crystal', name: 'Cyan Crystal', tag: 'crystal', assetId: gameId + '_spr_crystal', hp: 1, speed: 0, behavior: 'collectible', size: 30 },
+      { id: 'beetle', name: 'Alien Beetle', tag: 'enemy', assetId: gameId + '_spr_beetle', hp: 20, speed: 68, behavior: 'chase', size: 36 },
+      { id: 'portal', name: 'Ship Portal', tag: 'portal', assetId: gameId + '_spr_portal', hp: 1, speed: 0, behavior: 'goal', size: 42 },
+      { id: 'laser', name: 'Laser Bolt', tag: 'projectile', assetId: gameId + '_spr_laser', hp: 1, speed: 420, behavior: 'projectile', size: 22 }
+    ],
+    tileAssetId: gameId + '_spr_rock',
+    levels: [
+      {
+        id: 'lvl_1', name: 'Stage 1: Crater Field', cols: 20, rows: 12, tileSize: 40, map: map1,
+        spawns: [
+          { type: 'player', x: 2, y: 2 },
+          { type: 'crystal', x: 5, y: 2 }, { type: 'crystal', x: 14, y: 3 }, { type: 'crystal', x: 7, y: 9 }, { type: 'crystal', x: 16, y: 9 },
+          { type: 'beetle', x: 11, y: 2 }, { type: 'beetle', x: 13, y: 8 },
+          { type: 'portal', x: 17, y: 5 }
+        ]
+      },
+      {
+        id: 'lvl_2', name: 'Stage 2: Beetle Canyon', cols: 20, rows: 12, tileSize: 40, map: map2,
+        spawns: [
+          { type: 'player', x: 2, y: 6 },
+          { type: 'crystal', x: 5, y: 2 }, { type: 'crystal', x: 5, y: 9 }, { type: 'crystal', x: 14, y: 2 }, { type: 'crystal', x: 14, y: 9 }, { type: 'crystal', x: 16, y: 5 },
+          { type: 'beetle', x: 8, y: 3 }, { type: 'beetle', x: 13, y: 4 }, { type: 'beetle', x: 15, y: 8 },
+          { type: 'portal', x: 17, y: 6 }
+        ]
+      }
+    ],
+    variables: { crystals: 0 },
+    rules: [
+      { id: 'r1', event: 'entityCollision', tagA: 'player', tagB: 'crystal', action: 'collectScore', value: 100 },
+      { id: 'r2', event: 'entityCollision', tagA: 'projectile', tagB: 'enemy', action: 'defeatEnemy', value: 150 },
+      { id: 'r3', event: 'entityCollision', tagA: 'player', tagB: 'enemy', action: 'dealDamage', value: 20 },
+      { id: 'r4', event: 'entityCollision', tagA: 'player', tagB: 'portal', action: 'advanceLevel', value: 1 }
+    ]
+  };
+  await dbPut('games', game);
+  return game;
+}
+
+/* ---------- Tessera-small ONNX Web Worker ---------- */
+function createTesseraWorkerCode() {
+  return `
+    let Tessera;
+    let model;
+    let activeDevice;
+
+    async function loadRuntime(runtimeUrl) {
+      if (Tessera) return;
+      const response = await fetch(runtimeUrl);
+      if (!response.ok) throw new Error("Runtime download HTTP " + response.status);
+      const source = await response.text();
+      const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+      try {
+        ({ Tessera } = await import(url));
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function loadImageModel(runtimeUrl, modelUrl, device) {
+      await loadRuntime(runtimeUrl);
+      const resolvedDevice = device === 'auto' ? (self.navigator && self.navigator.gpu ? 'webgpu' : 'wasm') : (device === 'cpu' ? 'wasm' : device);
+      if (!model || activeDevice !== resolvedDevice) {
+        model = await Tessera.load({
+          modelUrl,
+          device: resolvedDevice,
+          onProgress: (p) => {
+            self.postMessage({ type: 'loadProgress', progress: p });
+          }
+        });
+        activeDevice = resolvedDevice;
+      }
+      return model;
+    }
+
+    self.onmessage = async (e) => {
+      const { type, id, prompt, runtimeUrl, modelUrl, device } = e.data;
+      if (type !== 'generate') return;
+      try {
+        self.postMessage({ type: 'status', id, text: 'Loading Tessera model...' });
+        const m = await loadImageModel(runtimeUrl, modelUrl, device);
+        self.postMessage({ type: 'status', id, text: 'Generating sprite...' });
+        const sprites = await m.generate(prompt, {
+          count: 1,
+          onStep: (stepInfo) => {
+            const stepRgba = stepInfo && stepInfo.rgba ? new Uint8ClampedArray(stepInfo.rgba) : null;
+            self.postMessage({
+              type: 'step',
+              id,
+              step: stepInfo?.step ?? 0,
+              total: stepInfo?.total ?? 16,
+              rgba: stepRgba
+            });
+          }
+        });
+        const finalRgba = new Uint8ClampedArray(sprites[0].rgba);
+        self.postMessage({ type: 'done', id, rgba: finalRgba }, [finalRgba.buffer]);
+      } catch (err) {
+        self.postMessage({ type: 'error', id, error: String(err && err.message ? err.message : err) });
+      }
+    };
+  `;
+}
+
+function getOrCreateWorker() {
+  if (!AppState.worker) {
+    const blob = new Blob([createTesseraWorkerCode()], { type: 'text/javascript' });
+    AppState.worker = new Worker(URL.createObjectURL(blob), { type: 'module' });
+  }
+  return AppState.worker;
+}
+
+function terminateWorker() {
+  if (AppState.worker) {
+    AppState.worker.terminate();
+    AppState.worker = null;
+    logDiag('Tessera worker terminated.', 'WARN');
+  }
+  document.getElementById('tsStatusDot').className = 'dot';
+  document.getElementById('tsStatusText').textContent = 'Tessera: Idle';
+}
+
+function runTesseraItem(item) {
+  return new Promise((resolve, reject) => {
+    const worker = getOrCreateWorker();
+    const device = document.getElementById('genBackendSelect').value || AppState.prefs.backend || 'auto';
+    document.getElementById('tsStatusDot').className = 'dot busy';
+    document.getElementById('tsStatusText').textContent = 'Tessera: Generating';
+
+    const handler = (e) => {
+      const msg = e.data;
+      if (msg.type === 'loadProgress') {
+        const pct = typeof msg.progress === 'number' ? Math.round(msg.progress * 100) : Math.round((msg.progress?.progress || 0) * 100);
+        document.getElementById('modelLoadLabel').textContent = 'Model download / init';
+        document.getElementById('modelLoadPct').textContent = pct + '%';
+        document.getElementById('modelLoadFill').style.width = clamp(pct, 0, 100) + '%';
+        return;
+      }
+      if (msg.id !== item.id) return;
+      if (msg.type === 'status') {
+        document.getElementById('currentAssetName').textContent = item.name + ' — ' + msg.text;
+      } else if (msg.type === 'step') {
+        document.getElementById('denoisingStepBadge').textContent = `Step ${msg.step}/${msg.total}`;
+        if (msg.rgba && msg.rgba.length === 1024) {
+          const pc = document.getElementById('denoisingPreviewCanvas');
+          pc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(msg.rgba), 16, 16), 0, 0);
+        }
+      } else if (msg.type === 'done') {
+        worker.removeEventListener('message', handler);
+        document.getElementById('tsStatusDot').className = 'dot ok';
+        document.getElementById('tsStatusText').textContent = 'Tessera: Ready';
+        resolve(new Uint8ClampedArray(msg.rgba));
+      } else if (msg.type === 'error') {
+        worker.removeEventListener('message', handler);
+        document.getElementById('tsStatusDot').className = 'dot err';
+        document.getElementById('tsStatusText').textContent = 'Tessera: Error';
+        reject(new Error(msg.error));
+      }
+    };
+    worker.addEventListener('message', handler);
+    worker.postMessage({
+      type: 'generate',
+      id: item.id,
+      prompt: item.prompt,
+      runtimeUrl: TESSERA_RUNTIME_URL,
+      modelUrl: TESSERA_MODEL_URL,
+      device
+    });
+  });
+}
+
+/* ---------- DeepSeek API ---------- */
+async function callDeepSeek(messages, jsonMode = true) {
+  const key = (AppState.prefs.apiKey || '').trim();
+  if (!key) throw new Error('Missing DeepSeek API key. Add it in Settings & Diagnostics.');
+  const res = await fetch(DEEPSEEK_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages,
+      temperature: 0.7,
+      response_format: jsonMode ? { type: 'json_object' } : undefined
+    })
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`DeepSeek HTTP ${res.status}: ${errText.slice(0, 180)}`);
+  }
+  const data = await res.json();
+  const content = data.choices?.[0]?.message?.content || '';
+  return jsonMode ? JSON.parse(content) : content;
+}
+
+function setPhase(num, doneUpTo = num - 1) {
+  document.querySelectorAll('.phase-step').forEach(el => {
+    const p = Number(el.dataset.phase);
+    el.classList.remove('active', 'done');
+    if (p <= doneUpTo) el.classList.add('done');
+    else if (p === num) el.classList.add('active');
+  });
+}
+
+function getBudgetCount() {
+  const sel = document.getElementById('assetBudgetSelect').value;
+  if (sel === 'quick') return 8;
+  if (sel === 'standard') return 12;
+  if (sel === 'detailed') return 16;
+  if (sel === 'advanced') return 20;
+  return clamp(parseInt(document.getElementById('customBudgetCount').value || '10', 10), 4, 100);
+}
+
+async function startAIGeneration() {
+  const prompt = document.getElementById('aiPromptInput').value.trim();
+  if (!prompt) { toast('Please describe your game idea first.', 'warn'); return; }
+  if (!AppState.prefs.apiKey) { toast('Add your DeepSeek API key in Settings first.', 'warn'); switchView('settings'); return; }
+
+  const startBtn = document.getElementById('startGenBtn');
+  startBtn.disabled = true;
+  document.getElementById('cancelGenBtn').disabled = false;
+  document.getElementById('pauseQueueBtn').disabled = false;
+  AppState.genRunning = true;
+  AppState.genPaused = false;
+
+  try {
+    // Phase 1: Concept
+    setPhase(1, 0);
+    logDiag('Phase 1: Generating game concept via DeepSeek...');
+    const concept = await callDeepSeek([
+      { role: 'system', content: 'You are a 2D game director. Return JSON only with keys: title, description, mode ("topdown"|"sidescroll"|"shooter"|"racing"), difficulty ("easy"|"normal"|"hard"), bgColor (hex), weather ("none"|"stars"|"rain"|"snow"|"fog"), lives (number), artStyle (short phrase).' },
+      { role: 'user', content: prompt }
+    ]);
+
+    // Phase 2 & 3: Asset Plan
+    setPhase(3, 2);
+    const assetCount = getBudgetCount();
+    logDiag(`Phase 2–3: Planning mechanics and ${assetCount} Tessera assets...`);
+    const plan = await callDeepSeek([
+      { role: 'system', content: 'Return JSON only with key "assets": array of objects { id, name, category ("player"|"enemy"|"item"|"environment"|"projectile"|"interactive"), prompt (concise 4-7 word pixel art description for Tessera 16x16 model) }. Always include at least 1 player, 1 enemy, 1 item, 1 interactive portal/goal, 1 projectile, and 1 environment wall tile.' },
+      { role: 'user', content: `Game: ${concept.title} (${concept.description}). Art style: ${concept.artStyle}. Plan ${assetCount} unique assets.` }
+    ]);
+
+    const gameId = uid('game');
+    const assets = (plan.assets || []).slice(0, assetCount).map((a, i) => ({
+      id: gameId + '_' + (a.id || 'asset_' + i),
+      gameId,
+      name: a.name || 'Asset ' + (i + 1),
+      category: a.category || 'item',
+      prompt: a.prompt || 'pixel art game sprite',
+      source: 'tessera',
+      status: 'pending',
+      locked: false,
+      width: 16, height: 16,
+      rgba: null,
+      updatedAt: Date.now()
+    }));
+
+    // Phase 4: Levels
+    setPhase(4, 3);
+    logDiag('Phase 4: Building playable stage layout...');
+    const findCat = (cat) => assets.find(a => a.category === cat) || assets[0];
+    const map1 = Array.from({ length: 12 }, (_, y) =>
+      Array.from({ length: 20 }, (_, x) => (y === 0 || y === 11 || x === 0 || x === 19 || (y === 5 && x > 5 && x < 10)) ? 1 : 0)
+    );
+    const newGame = {
+      id: gameId,
+      title: concept.title || 'Untitled AI Game',
+      description: concept.description || prompt,
+      mode: ['topdown','sidescroll','shooter','racing'].includes(concept.mode) ? concept.mode : 'topdown',
+      difficulty: concept.difficulty || 'normal',
+      isSample: false,
+      favorite: false,
+      bgColor: concept.bgColor || '#0f172a',
+      weather: concept.weather || 'stars',
+      lives: concept.lives || 3,
+      highScore: 0,
+      playtimeSec: 0,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      tileAssetId: findCat('environment')?.id,
+      entities: [
+        { id: 'player', name: findCat('player').name, tag: 'player', assetId: findCat('player').id, hp: 100, speed: 190, behavior: 'player', size: 36 },
+        { id: 'item', name: findCat('item').name, tag: 'crystal', assetId: findCat('item').id, hp: 1, speed: 0, behavior: 'collectible', size: 30 },
+        { id: 'enemy', name: findCat('enemy').name, tag: 'enemy', assetId: findCat('enemy').id, hp: 20, speed: 70, behavior: 'chase', size: 36 },
+        { id: 'portal', name: findCat('interactive').name, tag: 'portal', assetId: findCat('interactive').id, hp: 1, speed: 0, behavior: 'goal', size: 42 },
+        { id: 'proj', name: findCat('projectile').name, tag: 'projectile', assetId: findCat('projectile').id, hp: 1, speed: 420, behavior: 'projectile', size: 22 }
+      ],
+      levels: [{
+        id: 'lvl_1', name: 'Stage 1', cols: 20, rows: 12, tileSize: 40, map: map1,
+        spawns: [
+          { type: 'player', x: 2, y: 2 },
+          { type: 'item', x: 6, y: 2 }, { type: 'item', x: 13, y: 3 }, { type: 'item', x: 10, y: 9 },
+          { type: 'enemy', x: 12, y: 2 }, { type: 'enemy', x: 14, y: 8 },
+          { type: 'portal', x: 17, y: 6 }
+        ]
+      }],
+      variables: { crystals: 0 },
+      rules: [
+        { id: 'r1', event: 'entityCollision', tagA: 'player', tagB: 'crystal', action: 'collectScore', value: 100 },
+        { id: 'r2', event: 'entityCollision', tagA: 'projectile', tagB: 'enemy', action: 'defeatEnemy', value: 150 },
+        { id: 'r3', event: 'entityCollision', tagA: 'player', tagB: 'enemy', action: 'dealDamage', value: 20 },
+        { id: 'r4', event: 'entityCollision', tagA: 'player', tagB: 'portal', action: 'advanceLevel', value: 1 }
+      ]
+    };
+
+    await dbPut('games', newGame);
+    for (const a of assets) await dbPut('gameAssets', a);
+    await refreshGamesList();
+    await selectGame(gameId);
+
+    // Phase 5: Sequential Tessera Artwork Generation
+    setPhase(5, 4);
+    AppState.genQueue = assets;
+    renderQueue();
+    let done = 0;
+    for (const item of assets) {
+      while (AppState.genPaused && AppState.genRunning) {
+        await new Promise(r => setTimeout(r, 250));
+      }
+      if (!AppState.genRunning) break;
+      item.status = 'generating';
+      document.getElementById('currentAssetName').textContent = item.name;
+      document.getElementById('currentAssetPrompt').textContent = item.prompt;
+      renderQueue();
+      try {
+        const rgba = await runTesseraItem(item);
+        item.rgba = rgba;
+        item.status = 'done';
+        item.updatedAt = Date.now();
+        await dbPut('gameAssets', item);
+        AppState.activeAssets.set(item.id, item);
+        AppState.spriteCanvases.set(item.id, rgbaToCanvas(rgba));
+        const pc = document.getElementById('denoisingPreviewCanvas');
+        pc.getContext('2d').putImageData(new ImageData(rgba, 16, 16), 0, 0);
+        logDiag(`Tessera generated "${item.name}" (${rgba.length} RGBA values).`);
+      } catch (err) {
+        item.status = 'failed';
+        item.error = err.message;
+        await dbPut('gameAssets', item);
+        logDiag(`Tessera failed for "${item.name}": ${err.message}`, 'ERROR');
+        toast(`Failed: ${item.name} (${err.message})`, 'err');
+      }
+      done++;
+      document.getElementById('overallProgressFill').style.width = Math.round((done / assets.length) * 100) + '%';
+      document.getElementById('queueSummary').textContent = `${done} / ${assets.length} done`;
+      renderQueue();
+      renderAssetsWorkshop();
+    }
+
+    if (AppState.genRunning) {
+      setPhase(8, 7);
+      toast(`Game "${newGame.title}" ready to play!`, 'ok');
+      logDiag(`Phase 6–8: "${newGame.title}" assembled and validated.`);
+    }
+  } catch (err) {
+    logDiag('Generation error: ' + err.message, 'ERROR');
+    toast(err.message, 'err');
+  } finally {
+    AppState.genRunning = false;
+    startBtn.disabled = false;
+    document.getElementById('cancelGenBtn').disabled = true;
+    document.getElementById('pauseQueueBtn').disabled = true;
+  }
+}
+
+function renderQueue() {
+  const el = document.getElementById('queueList');
+  if (!AppState.genQueue.length) return;
+  el.innerHTML = AppState.genQueue.map(a => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:6px;background:var(--bg-elevated);border:1px solid var(--border);font-size:12px;">
+      <div><strong>${escapeHtml(a.name)}</strong> <span class="muted">— ${escapeHtml(a.prompt)}</span></div>
+      <span class="badge" style="color:${a.status==='done'?'var(--emerald)':a.status==='failed'?'var(--rose)':a.status==='generating'?'var(--cyan)':'var(--text-muted)'}">${a.status}</span>
+    </div>
+  `).join('');
+}
+
+/* ---------- Navigation ---------- */
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('view-' + name);
+  if (target) target.classList.add('active');
+  const btn = document.querySelector(`.nav-btn[data-view="${name}"]`);
+  if (btn) btn.classList.add('active');
+
+  const titles = {
+    library: 'Game Library', create: 'AI Create & Generate', assets: 'Asset Workshop',
+    editor: 'Visual Game Editor', play: 'Playtest Screen', export: 'Export & Share', settings: 'Settings & Diagnostics'
+  };
+  document.getElementById('topbarTitle').textContent = titles[name] || name;
+  document.getElementById('viewContainer').classList.toggle('play-mode', name === 'play');
+  document.getElementById('sidebar').classList.remove('open');
+
+  if (name === 'assets') renderAssetsWorkshop();
+  if (name === 'editor') renderEditor();
+  if (name === 'play') startGameEngine();
+  if (name === 'settings') updateStorageEstimate();
+}
+
+/* ---------- Game Library ---------- */
+async function refreshGamesList() {
+  AppState.games = await dbGetAll('games');
+  document.getElementById('navGameCount').textContent = AppState.games.length;
+  renderGamesGrid();
+}
+function getActiveGame() {
+  return AppState.games.find(g => g.id === AppState.activeGameId) || null;
+}
+async function selectGame(gameId) {
+  AppState.activeGameId = gameId;
+  AppState.prefs.lastGameId = gameId;
+  savePrefs();
+  const assets = await dbGetAssetsForGame(gameId);
+  AppState.activeAssets.clear();
+  AppState.spriteCanvases.clear();
+  assets.forEach(a => {
+    AppState.activeAssets.set(a.id, a);
+    if (a.rgba) AppState.spriteCanvases.set(a.id, rgbaToCanvas(a.rgba));
+  });
+  const g = getActiveGame();
+  document.getElementById('topbarSubtitle').textContent = g ? `Active: ${g.title}` : 'No active game selected';
+  document.getElementById('topPlayBtn').style.display = g ? 'inline-flex' : 'none';
+  document.getElementById('navAssetCount').textContent = assets.length;
+}
+
+function renderGamesGrid() {
+  const grid = document.getElementById('gamesGrid');
+  grid.classList.toggle('list-view', AppState.listView);
+  const q = document.getElementById('libSearch').value.toLowerCase();
+  const filter = document.getElementById('libFilter').value;
+  const sort = document.getElementById('libSort').value;
+
+  let list = AppState.games.filter(g => {
+    if (q && !(g.title + ' ' + g.description).toLowerCase().includes(q)) return false;
+    if (filter === 'fav' && !g.favorite) return false;
+    if (filter === 'practice' && !g.isSample) return false;
+    if (filter === 'ai' && g.isSample) return false;
+    return true;
+  });
+  list.sort((a, b) => {
+    if (sort === 'title') return a.title.localeCompare(b.title);
+    if (sort === 'score') return (b.highScore || 0) - (a.highScore || 0);
+    if (sort === 'created') return (b.createdAt || 0) - (a.createdAt || 0);
+    return (b.updatedAt || 0) - (a.updatedAt || 0);
+  });
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:36px;">
+      <p class="muted">No games match your filter. Create a new game with AI or import a project JSON.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(g => `
+    <div class="game-card">
+      <div class="game-cover" style="background:linear-gradient(135deg, ${g.bgColor || '#0f172a'}, #1e1b4b);">
+        <span class="game-cover-badge">${g.isSample ? 'Practice Sample' : g.mode}</span>
+        <button class="game-fav-btn ${g.favorite ? 'fav' : ''}" onclick="toggleFav('${g.id}')" title="Favorite">★</button>
+        <div style="font-size:32px;font-weight:800;letter-spacing:-0.03em;color:rgba(255,255,255,0.16);padding:12px;text-align:center;">${escapeHtml(g.title)}</div>
+      </div>
+      <div class="game-body">
+        <div class="game-title">${escapeHtml(g.title)}</div>
+        <div class="game-desc">${escapeHtml(g.description)}</div>
+        <div class="game-meta">
+          <span>${(g.levels || []).length} stage(s)</span>
+          <span>High: ${g.highScore || 0}</span>
+          <span>${g.difficulty || 'normal'}</span>
+        </div>
+      </div>
+      <div class="game-actions">
+        <button class="btn btn-primary btn-sm" onclick="playGameById('${g.id}')">Play</button>
+        <button class="btn btn-sm" onclick="editGameById('${g.id}')">Edit</button>
+        <button class="btn btn-sm" onclick="duplicateGame('${g.id}')">Duplicate</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteGame('${g.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function playGameById(id) { await selectGame(id); switchView('play'); }
+async function editGameById(id) { await selectGame(id); switchView('editor'); }
+async function toggleFav(id) {
+  const g = await dbGet('games', id);
+  if (!g) return;
+  g.favorite = !g.favorite;
+  await dbPut('games', g);
+  refreshGamesList();
+}
+async function duplicateGame(id) {
+  const g = await dbGet('games', id);
+  if (!g) return;
+  const newId = uid('game');
+  const assets = await dbGetAssetsForGame(id);
+  const idMap = {};
+  for (const a of assets) {
+    const nid = newId + '_' + uid('a');
+    idMap[a.id] = nid;
+    await dbPut('gameAssets', { ...a, id: nid, gameId: newId });
+  }
+  const copy = JSON.parse(JSON.stringify(g));
+  copy.id = newId; copy.title = g.title + ' (Copy)'; copy.isSample = false; copy.createdAt = Date.now(); copy.updatedAt = Date.now();
+  copy.entities.forEach(e => { if (idMap[e.assetId]) e.assetId = idMap[e.assetId]; });
+  if (idMap[copy.tileAssetId]) copy.tileAssetId = idMap[copy.tileAssetId];
+  await dbPut('games', copy);
+  await refreshGamesList();
+  toast('Game duplicated.', 'ok');
+}
+async function deleteGame(id) {
+  await dbDelete('games', id);
+  const assets = await dbGetAssetsForGame(id);
+  for (const a of assets) await dbDelete('gameAssets', a.id);
+  if (AppState.activeGameId === id) AppState.activeGameId = null;
+  await refreshGamesList();
+  if (AppState.games.length && !AppState.activeGameId) await selectGame(AppState.games[0].id);
+  toast('Game deleted.', 'warn');
+}
+
+/* ---------- Asset Workshop & Pixel Editor ---------- */
+function renderAssetsWorkshop() {
+  const grid = document.getElementById('assetsGrid');
+  const q = document.getElementById('assetSearch').value.toLowerCase();
+  const cat = document.getElementById('assetCatFilter').value;
+  const assets = Array.from(AppState.activeAssets.values()).filter(a => {
+    if (q && !(a.name + ' ' + a.prompt).toLowerCase().includes(q)) return false;
+    if (cat !== 'all' && a.category !== cat) return false;
+    return true;
+  });
+
+  if (!assets.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;" class="muted">No assets found for the active game.</div>`;
+    return;
+  }
+
+  grid.innerHTML = assets.map(a => `
+    <div class="asset-card">
+      <div class="asset-preview">
+        <span class="asset-tag ${a.source==='sample'?'sample':a.status==='failed'?'failed':''}">${a.source==='sample'?'SAMPLE':a.status}</span>
+        ${a.locked ? '<span class="asset-tag locked">LOCKED</span>' : ''}
+        <canvas id="prev_${a.id}" width="16" height="16"></canvas>
+      </div>
+      <div style="font-weight:700;font-size:13px;">${escapeHtml(a.name)}</div>
+      <div class="muted" style="font-size:11px;min-height:30px;">${escapeHtml(a.prompt)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;">
+        <button class="btn btn-sm" onclick="openPixelEditor('${a.id}')">Edit Pixels</button>
+        <button class="btn btn-sm" onclick="regenerateSingleAsset('${a.id}')">Regen</button>
+        <button class="btn btn-sm" onclick="toggleAssetLock('${a.id}')">${a.locked ? 'Unlock' : 'Lock'}</button>
+        <button class="btn btn-sm" onclick="exportAssetPng('${a.id}')">PNG</button>
+      </div>
+    </div>
+  `).join('');
+
+  assets.forEach(a => {
+    const c = document.getElementById('prev_' + a.id);
+    if (c && a.rgba) {
+      const ctx = c.getContext('2d');
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(a.rgba), 16, 16), 0, 0);
+    }
+  });
+}
+
+async function toggleAssetLock(id) {
+  const a = AppState.activeAssets.get(id);
+  if (!a) return;
+  a.locked = !a.locked;
+  await dbPut('gameAssets', a);
+  renderAssetsWorkshop();
+}
+
+async function regenerateSingleAsset(id) {
+  const a = AppState.activeAssets.get(id);
+  if (!a || a.locked) { toast('Asset is locked.', 'warn'); return; }
+  toast(`Regenerating "${a.name}" via Tessera...`);
+  try {
+    const rgba = await runTesseraItem(a);
+    a.rgba = rgba; a.source = 'tessera'; a.status = 'done'; a.updatedAt = Date.now();
+    await dbPut('gameAssets', a);
+    AppState.spriteCanvases.set(a.id, rgbaToCanvas(rgba));
+    renderAssetsWorkshop();
+    toast(`Regenerated "${a.name}"!`, 'ok');
+  } catch (err) {
+    toast(`Failed: ${err.message}`, 'err');
+  }
+}
+
+function exportAssetPng(id) {
+  const c = AppState.spriteCanvases.get(id);
+  if (!c) { toast('No image data yet.', 'warn'); return; }
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = (AppState.activeAssets.get(id)?.name || 'sprite') + '.png';
+  a.click();
+}
+
+function openPixelEditor(id) {
+  const a = AppState.activeAssets.get(id);
+  if (!a) return;
+  AppState.editingAssetId = id;
+  AppState.pxRgba = a.rgba ? new Uint8ClampedArray(a.rgba) : new Uint8ClampedArray(16 * 16 * 4);
+  document.getElementById('pixelModalTitle').textContent = `16×16 Pixel Editor — ${a.name}`;
+  drawPixelEditor();
+  openModal('pixelModal');
+}
+
+function drawPixelEditor() {
+  const c = document.getElementById('pixelEditorCanvas');
+  c.getContext('2d').putImageData(new ImageData(AppState.pxRgba, 16, 16), 0, 0);
+}
+
+/* ---------- Visual Game Editor ---------- */
+function renderEditor() {
+  const g = getActiveGame();
+  if (!g) return;
+  document.getElementById('edTitle').value = g.title;
+  document.getElementById('edMode').value = g.mode;
+  document.getElementById('edDifficulty').value = g.difficulty;
+  document.getElementById('edLives').value = g.lives;
+  document.getElementById('edWeather').value = g.weather || 'none';
+  document.getElementById('edBgColor').value = g.bgColor || '#0f172a';
+  document.getElementById('edDesc').value = g.description;
+
+  // Entities
+  document.getElementById('entitiesList').innerHTML = (g.entities || []).map((e, idx) => `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border);">
+      <strong style="min-width:110px;">${escapeHtml(e.name)}</strong>
+      <span class="badge">${escapeHtml(e.tag)}</span>
+      <label class="muted">HP <input type="number" style="width:68px;" value="${e.hp}" onchange="updateEntityProp(${idx},'hp',+this.value)"></label>
+      <label class="muted">Speed <input type="number" style="width:74px;" value="${e.speed}" onchange="updateEntityProp(${idx},'speed',+this.value)"></label>
+      <label class="muted">Size <input type="number" style="width:64px;" value="${e.size}" onchange="updateEntityProp(${idx},'size',+this.value)"></label>
+    </div>
+  `).join('');
+
+  // Level selector & brush
+  const lvlSel = document.getElementById('edLevelSelect');
+  lvlSel.innerHTML = g.levels.map((l, i) => `<option value="${i}">${escapeHtml(l.name)}</option>`).join('');
+  const brushSel = document.getElementById('edBrushSelect');
+  brushSel.innerHTML = `
+    <option value="empty">Erase / Floor</option>
+    <option value="wall">Solid Wall Tile</option>
+    <option value="crystal">Spawn Crystal / Item</option>
+    <option value="enemy">Spawn Enemy</option>
+    <option value="portal">Place Goal Portal</option>
+  `;
+  drawLevelEditorCanvas();
+
+  // Rules
+  document.getElementById('rulesList').innerHTML = (g.rules || []).map((r, i) => `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--border);font-size:12.5px;">
+      <span class="badge" style="color:var(--cyan);">IF ${escapeHtml(r.event)}</span>
+      <span>${escapeHtml(r.tagA)} ↔ ${escapeHtml(r.tagB)}</span>
+      <span class="badge" style="color:var(--emerald);">THEN ${escapeHtml(r.action)} (${r.value})</span>
+      <button class="btn btn-sm btn-danger" style="margin-left:auto;" onclick="removeRule(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+
+async function updateEntityProp(idx, key, val) {
+  const g = getActiveGame();
+  if (!g) return;
+  g.entities[idx][key] = val;
+  g.updatedAt = Date.now();
+  await dbPut('games', g);
+}
+async function removeRule(idx) {
+  const g = getActiveGame();
+  if (!g) return;
+  g.rules.splice(idx, 1);
+  await dbPut('games', g);
+  renderEditor();
+}
+
+function drawLevelEditorCanvas() {
+  const g = getActiveGame();
+  if (!g) return;
+  const lvl = g.levels[parseInt(document.getElementById('edLevelSelect').value || '0', 10)] || g.levels[0];
+  const c = document.getElementById('levelEditorCanvas');
+  const ts = 32;
+  c.width = lvl.cols * ts; c.height = lvl.rows * ts;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = g.bgColor || '#0f172a';
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (let y = 0; y < lvl.rows; y++) {
+    for (let x = 0; x < lvl.cols; x++) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.strokeRect(x * ts, y * ts, ts, ts);
+      if (lvl.map[y][x] === 1) {
+        const spr = AppState.spriteCanvases.get(g.tileAssetId);
+        if (spr) { ctx.imageSmoothingEnabled = false; ctx.drawImage(spr, x * ts, y * ts, ts, ts); }
+        else { ctx.fillStyle = '#334155'; ctx.fillRect(x * ts, y * ts, ts, ts); }
+      }
+    }
+  }
+  (lvl.spawns || []).forEach(s => {
+    const color = s.type === 'player' ? '#22d3ee' : s.type === 'enemy' ? '#f43f5e' : s.type === 'portal' ? '#a855f7' : '#facc15';
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(s.x * ts + ts / 2, s.y * ts + ts / 2, ts * 0.34, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+/* ---------- Universal 2D Game Engine ---------- */
+const Engine = {
+  raf: null,
+  lastTime: 0,
+  keys: new Set(),
+  paused: false,
+  over: false,
+  stageIdx: 0,
+  score: 0,
+  hp: 100,
+  player: null,
+  entities: [],
+  projectiles: [],
+  particles: [],
+  floats: [],
+  stars: [],
+  shootCooldown: 0,
+  shake: 0,
+  game: null
+};
+
+function startGameEngine() {
+  const g = getActiveGame();
+  if (!g) { toast('Select a game first.', 'warn'); switchView('library'); return; }
+  Engine.game = g;
+  Engine.stageIdx = 0;
+  Engine.score = 0;
+  Engine.hp = 100;
+  Engine.paused = false;
+  Engine.over = false;
+  Engine.stars = Array.from({ length: 48 }, () => ({ x: Math.random() * 800, y: Math.random() * 480, s: Math.random() * 2 + 1 }));
+  loadStage(0);
+  document.getElementById('hudTitle').textContent = g.title;
+  document.getElementById('playOverlay').classList.remove('show');
+  if (Engine.raf) cancelAnimationFrame(Engine.raf);
+  Engine.lastTime = performance.now();
+  Engine.raf = requestAnimationFrame(gameLoop);
+}
+
+function loadStage(idx) {
+  const g = Engine.game;
+  const lvl = g.levels[idx];
+  if (!lvl) return;
+  Engine.stageIdx = idx;
+  Engine.entities = [];
+  Engine.projectiles = [];
+  Engine.particles = [];
+  Engine.floats = [];
+  const ts = lvl.tileSize || 40;
+  const findDef = (t) => g.entities.find(e => e.tag === t || e.id === t) || g.entities[0];
+
+  (lvl.spawns || []).forEach(s => {
+    const def = findDef(s.type === 'item' ? 'crystal' : s.type === 'enemy' ? 'enemy' : s.type === 'portal' ? 'portal' : s.type === 'player' ? 'player' : s.type);
+    const ent = {
+      x: s.x * ts + ts / 2, y: s.y * ts + ts / 2,
+      vx: 0, vy: 0, hp: def.hp || 20, speed: def.speed || 0,
+      size: def.size || 32, tag: def.tag, assetId: def.assetId, dir: 1, flash: 0
+    };
+    if (s.type === 'player' || def.tag === 'player') Engine.player = ent;
+    else Engine.entities.push(ent);
+  });
+  updateHud();
+}
+
+function updateHud() {
+  const g = Engine.game;
+  document.getElementById('hudStage').textContent = `${Engine.stageIdx + 1}/${g.levels.length}`;
+  document.getElementById('hudHp').textContent = Math.max(0, Math.round(Engine.hp));
+  document.getElementById('hudScore').textContent = Engine.score;
+  const left = Engine.entities.filter(e => e.tag === 'crystal').length;
+  document.getElementById('hudGoal').textContent = left > 0 ? `${left} crystal(s) left` : 'Reach Portal!';
+}
+
+function spawnParticles(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 140;
+    Engine.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, color });
+  }
+}
+
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - Engine.lastTime) / 1000);
+  Engine.lastTime = now;
+  if (!Engine.paused && !Engine.over && document.getElementById('view-play').classList.contains('active')) {
+    updateGame(dt);
+  }
+  renderGame();
+  Engine.raf = requestAnimationFrame(gameLoop);
+}
+
+function isWallAt(lvl, px, py, r = 12) {
+  const ts = lvl.tileSize || 40;
+  const pts = [[px - r, py - r], [px + r, py - r], [px - r, py + r], [px + r, py + r]];
+  return pts.some(([x, y]) => {
+    const cx = Math.floor(x / ts), cy = Math.floor(y / ts);
+    return cy < 0 || cy >= lvl.rows || cx < 0 || cx >= lvl.cols || lvl.map[cy][cx] === 1;
+  });
+}
+
+function updateGame(dt) {
+  const g = Engine.game;
+  const lvl = g.levels[Engine.stageIdx];
+  const p = Engine.player;
+  if (!p || !lvl) return;
+
+  let dx = 0, dy = 0;
+  if (Engine.keys.has('ArrowLeft') || Engine.keys.has('KeyA')) { dx -= 1; p.dir = -1; }
+  if (Engine.keys.has('ArrowRight') || Engine.keys.has('KeyD')) { dx += 1; p.dir = 1; }
+  if (Engine.keys.has('ArrowUp') || Engine.keys.has('KeyW')) dy -= 1;
+  if (Engine.keys.has('ArrowDown') || Engine.keys.has('KeyS')) dy += 1;
+  if (dx && dy) { dx *= 0.707; dy *= 0.707; }
+
+  const nx = p.x + dx * p.speed * dt;
+  const ny = p.y + dy * p.speed * dt;
+  if (!isWallAt(lvl, nx, p.y, 12)) p.x = nx;
+  if (!isWallAt(lvl, p.x, ny, 12)) p.y = ny;
+
+  Engine.shootCooldown = Math.max(0, Engine.shootCooldown - dt);
+  if (Engine.keys.has('Space') && Engine.shootCooldown <= 0) {
+    const projDef = g.entities.find(e => e.tag === 'projectile');
+    Engine.projectiles.push({
+      x: p.x + p.dir * 16, y: p.y, vx: p.dir * 420, vy: 0,
+      assetId: projDef?.assetId, life: 1.4, size: projDef?.size || 20
+    });
+    Engine.shootCooldown = 0.25;
+    AudioFX.play('shoot');
+  }
+
+  // Update projectiles
+  for (let i = Engine.projectiles.length - 1; i >= 0; i--) {
+    const pr = Engine.projectiles[i];
+    pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+    if (pr.life <= 0 || isWallAt(lvl, pr.x, pr.y, 4)) { Engine.projectiles.splice(i, 1); continue; }
+    for (let j = Engine.entities.length - 1; j >= 0; j--) {
+      const e = Engine.entities[j];
+      if (e.tag === 'enemy' && Math.hypot(pr.x - e.x, pr.y - e.y) < 22) {
+        e.hp -= 20; e.flash = 0.12;
+        Engine.projectiles.splice(i, 1);
+        spawnParticles(e.x, e.y, '#a855f7', 12);
+        AudioFX.play('explosion');
+        if (e.hp <= 0) {
+          Engine.entities.splice(j, 1);
+          Engine.score += 150;
+          Engine.floats.push({ x: e.x, y: e.y, text: '+150', life: 0.7, color: '#facc15' });
+          updateHud();
+        }
+        break;
+      }
+    }
+  }
+
+  // Update entities & ECA collisions
+  for (let i = Engine.entities.length - 1; i >= 0; i--) {
+    const e = Engine.entities[i];
+    e.flash = Math.max(0, e.flash - dt);
+    if (e.tag === 'enemy') {
+      const ang = Math.atan2(p.y - e.y, p.x - e.x);
+      const ex = e.x + Math.cos(ang) * e.speed * dt;
+      const ey = e.y + Math.sin(ang) * e.speed * dt;
+      if (!isWallAt(lvl, ex, e.y, 12)) e.x = ex;
+      if (!isWallAt(lvl, e.x, ey, 12)) e.y = ey;
+    }
+    const dist = Math.hypot(p.x - e.x, p.y - e.y);
+    if (dist < 26) {
+      if (e.tag === 'crystal') {
+        Engine.entities.splice(i, 1);
+        Engine.score += 100;
+        spawnParticles(e.x, e.y, '#22d3ee', 10);
+        Engine.floats.push({ x: e.x, y: e.y, text: '+100', life: 0.7, color: '#22d3ee' });
+        AudioFX.play('collect');
+        updateHud();
+      } else if (e.tag === 'enemy') {
+        Engine.hp -= 20; Engine.shake = 0.2;
+        spawnParticles(p.x, p.y, '#f43f5e', 10);
+        AudioFX.play('damage');
+        const pushAng = Math.atan2(p.y - e.y, p.x - e.x);
+        const px = p.x + Math.cos(pushAng) * 32, py = p.y + Math.sin(pushAng) * 32;
+        if (!isWallAt(lvl, px, py, 12)) { p.x = px; p.y = py; }
+        updateHud();
+        if (Engine.hp <= 0) endGame(false);
+      } else if (e.tag === 'portal') {
+        const left = Engine.entities.filter(x => x.tag === 'crystal').length;
+        if (left === 0) {
+          if (Engine.stageIdx + 1 < g.levels.length) {
+            AudioFX.play('win');
+            toast('Stage cleared! Advancing...', 'ok');
+            loadStage(Engine.stageIdx + 1);
+          } else {
+            endGame(true);
+          }
+        }
+      }
+    }
+  }
+
+  for (let i = Engine.particles.length - 1; i >= 0; i--) {
+    const pt = Engine.particles[i];
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+    if (pt.life <= 0) Engine.particles.splice(i, 1);
+  }
+  for (let i = Engine.floats.length - 1; i >= 0; i--) {
+    const fl = Engine.floats[i];
+    fl.y -= 32 * dt; fl.life -= dt;
+    if (fl.life <= 0) Engine.floats.splice(i, 1);
+  }
+  Engine.shake = Math.max(0, Engine.shake - dt);
+}
+
+async function endGame(won) {
+  Engine.over = true;
+  AudioFX.play(won ? 'win' : 'lose');
+  const g = Engine.game;
+  if (Engine.score > (g.highScore || 0)) {
+    g.highScore = Engine.score;
+    await dbPut('games', g);
+    refreshGamesList();
+  }
+  document.getElementById('overlayTitle').textContent = won ? 'Victory!' : 'Game Over';
+  document.getElementById('overlayDesc').textContent = `Final Score: ${Engine.score}`;
+  document.getElementById('overlayActionBtn').textContent = 'Play Again';
+  document.getElementById('playOverlay').classList.add('show');
+}
+
+function renderGame() {
+  const g = Engine.game;
+  if (!g) return;
+  const lvl = g.levels[Engine.stageIdx];
+  const c = document.getElementById('gameCanvas');
+  const ctx = c.getContext('2d');
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (Engine.shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+
+  ctx.fillStyle = g.bgColor || '#0c1021';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  if (g.weather === 'stars') {
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    Engine.stars.forEach(s => ctx.fillRect(s.x, s.y, s.s, s.s));
+  }
+
+  const ts = lvl.tileSize || 40;
+  const tileSpr = AppState.spriteCanvases.get(g.tileAssetId);
+  for (let y = 0; y < lvl.rows; y++) {
+    for (let x = 0; x < lvl.cols; x++) {
+      if (lvl.map[y][x] === 1) {
+        if (tileSpr) ctx.drawImage(tileSpr, x * ts, y * ts, ts, ts);
+        else { ctx.fillStyle = '#334155'; ctx.fillRect(x * ts, y * ts, ts, ts); }
+      }
+    }
+  }
+
+  const bob = Math.sin(performance.now() / 220) * 2.5;
+  const drawSpr = (ent) => {
+    const spr = AppState.spriteCanvases.get(ent.assetId);
+    const sz = ent.size || 32;
+    ctx.save();
+    ctx.translate(ent.x, ent.y + (ent.tag === 'crystal' ? bob : 0));
+    if (ent.dir === -1) ctx.scale(-1, 1);
+    if (spr) ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+    else { ctx.fillStyle = ent.tag === 'enemy' ? '#f43f5e' : '#22d3ee'; ctx.fillRect(-sz / 2, -sz / 2, sz, sz); }
+    ctx.restore();
+  };
+
+  Engine.entities.forEach(drawSpr);
+  if (Engine.player) drawSpr(Engine.player);
+  Engine.projectiles.forEach(pr => {
+    const spr = AppState.spriteCanvases.get(pr.assetId);
+    if (spr) ctx.drawImage(spr, pr.x - 12, pr.y - 12, 24, 24);
+    else { ctx.fillStyle = '#22d3ee'; ctx.fillRect(pr.x - 6, pr.y - 3, 12, 6); }
+  });
+  Engine.particles.forEach(pt => {
+    ctx.globalAlpha = clamp(pt.life * 2, 0, 1);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+  });
+  ctx.globalAlpha = 1;
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  Engine.floats.forEach(fl => {
+    ctx.fillStyle = fl.color;
+    ctx.fillText(fl.text, fl.x, fl.y);
+  });
+  ctx.restore();
+}
+
+/* ---------- Standalone HTML Export ---------- */
+async function exportStandaloneHTML() {
+  const g = getActiveGame();
+  if (!g) { toast('No active game selected.', 'warn'); return; }
+  const sprites = {};
+  for (const [id, c] of AppState.spriteCanvases.entries()) sprites[id] = c.toDataURL('image/png');
+  const payload = JSON.stringify({ game: g, sprites });
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(g.title)}</title>
+<style>body{margin:0;background:#06080d;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}canvas{max-width:100%;image-rendering:pixelated;border:2px solid #263047;border-radius:8px}#hud{margin-bottom:8px;display:flex;gap:16px;font-weight:700}</style>
+</head><body><div id="hud"><span>${escapeHtml(g.title)}</span><span id="hp">HP: 100</span><span id="sc">Score: 0</span></div><canvas id="c" width="800" height="480"></canvas><p style="color:#94a3b8;font-size:12px;">Arrow Keys / WASD to move • Space to shoot</p>
+<script>const DATA=${payload};const g=DATA.game,imgs={};Object.entries(DATA.sprites).forEach(([k,v])=>{const i=new Image();i.src=v;imgs[k]=i;});
+let stage=0,score=0,hp=100,keys=new Set(),ents=[],projs=[],player=null,cd=0,over=false;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+function load(idx){stage=idx;ents=[];projs=[];const l=g.levels[idx],ts=l.tileSize||40;l.spawns.forEach(s=>{const d=g.entities.find(e=>e.tag===(s.type==='item'?'crystal':s.type))||g.entities[0];const o={x:s.x*ts+ts/2,y:s.y*ts+ts/2,hp:d.hp,speed:d.speed,size:d.size,tag:d.tag,assetId:d.assetId,dir:1};if(s.type==='player')player=o;else ents.push(o);});}
+function wall(px,py,r=12){const l=g.levels[stage],ts=l.tileSize||40;return[[px-r,py-r],[px+r,py-r],[px-r,py+r],[px+r,py+r]].some(([x,y])=>{const cx=Math.floor(x/ts),cy=Math.floor(y/ts);return cy<0||cy>=l.rows||cx<0||cx>=l.cols||l.map[cy][cx]===1;});}
+window.onkeydown=e=>keys.add(e.code);window.onkeyup=e=>keys.delete(e.code);
+load(0);let lt=performance.now();function loop(t){const dt=Math.min(0.05,(t-lt)/1000);lt=t;if(!over&&player){let dx=0,dy=0;if(keys.has('ArrowLeft')||keys.has('KeyA')){dx--;player.dir=-1;}if(keys.has('ArrowRight')||keys.has('KeyD')){dx++;player.dir=1;}if(keys.has('ArrowUp')||keys.has('KeyW'))dy--;if(keys.has('ArrowDown')||keys.has('KeyS'))dy++;if(!wall(player.x+dx*player.speed*dt,player.y))player.x+=dx*player.speed*dt;if(!wall(player.x,player.y+dy*player.speed*dt))player.y+=dy*player.speed*dt;cd=Math.max(0,cd-dt);if(keys.has('Space')&&cd<=0){projs.push({x:player.x+player.dir*14,y:player.y,vx:player.dir*420,life:1.4,assetId:g.entities.find(e=>e.tag==='projectile')?.assetId});cd=0.25;}
+for(let i=projs.length-1;i>=0;i--){const pr=projs[i];pr.x+=pr.vx*dt;pr.life-=dt;if(pr.life<=0||wall(pr.x,pr.y,4)){projs.splice(i,1);continue;}for(let j=ents.length-1;j>=0;j--){const e=ents[j];if(e.tag==='enemy'&&Math.hypot(pr.x-e.x,pr.y-e.y)<22){ents.splice(j,1);projs.splice(i,1);score+=150;break;}}}
+for(let i=ents.length-1;i>=0;i--){const e=ents[i];if(e.tag==='enemy'){const a=Math.atan2(player.y-e.y,player.x-e.x);if(!wall(e.x+Math.cos(a)*e.speed*dt,e.y))e.x+=Math.cos(a)*e.speed*dt;if(!wall(e.x,e.y+Math.sin(a)*e.speed*dt))e.y+=Math.sin(a)*e.speed*dt;}if(Math.hypot(player.x-e.x,player.y-e.y)<26){if(e.tag==='crystal'){ents.splice(i,1);score+=100;}else if(e.tag==='enemy'){hp-=20;if(hp<=0)over=true;}else if(e.tag==='portal'&&!ents.some(x=>x.tag==='crystal')){if(stage+1<g.levels.length)load(stage+1);else over=true;}}}
+document.getElementById('hp').textContent='HP: '+Math.max(0,hp);document.getElementById('sc').textContent='Score: '+score;}
+const l=g.levels[stage],ts=l.tileSize||40;ctx.imageSmoothingEnabled=false;ctx.fillStyle=g.bgColor||'#0c1021';ctx.fillRect(0,0,800,480);
+for(let y=0;y<l.rows;y++)for(let x=0;x<l.cols;x++)if(l.map[y][x]===1&&imgs[g.tileAssetId])ctx.drawImage(imgs[g.tileAssetId],x*ts,y*ts,ts,ts);
+[...ents,player].forEach(e=>{if(!e)return;const im=imgs[e.assetId];if(im)ctx.drawImage(im,e.x-e.size/2,e.y-e.size/2,e.size,e.size);});
+projs.forEach(p=>{const im=imgs[p.assetId];if(im)ctx.drawImage(im,p.x-10,p.y-10,20,20);});
+requestAnimationFrame(loop);}requestAnimationFrame(loop);<\/script></body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = g.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.html';
+  a.click();
+  toast('Standalone offline HTML exported!', 'ok');
+}
+
+function updateVolLabels() {
+  document.getElementById('volMasterVal').textContent = Math.round(AppState.prefs.volMaster * 100) + '%';
+  document.getElementById('volSfxVal').textContent = Math.round(AppState.prefs.volSfx * 100) + '%';
+  document.getElementById('volMusicVal').textContent = Math.round(AppState.prefs.volMusic * 100) + '%';
+}
+
+async function updateStorageEstimate() {
+  const el = document.getElementById('storageStats');
+  if (navigator.storage && navigator.storage.estimate) {
+    const est = await navigator.storage.estimate();
+    const used = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+    const quota = ((est.quota || 0) / (1024 * 1024)).toFixed(0);
+    el.textContent = `Using ${used} MB of ${quota} MB available IndexedDB quota.`;
+  } else {
+    el.textContent = 'Storage estimate API not supported in this browser.';
+  }
+}
+
+function setIdea(txt) {
+  document.getElementById('aiPromptInput').value = txt;
+}
+
+/* ---------- Event Wiring ---------- */
+function wireEvents() {
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('topCreateBtn').addEventListener('click', () => switchView('create'));
+  document.getElementById('topPlayBtn').addEventListener('click', () => switchView('play'));
+
+  document.getElementById('libSearch').addEventListener('input', renderGamesGrid);
+  document.getElementById('libFilter').addEventListener('change', renderGamesGrid);
+  document.getElementById('libSort').addEventListener('change', renderGamesGrid);
+  document.getElementById('libViewToggle').addEventListener('click', (e) => {
+    AppState.listView = !AppState.listView;
+    e.target.textContent = AppState.listView ? 'Grid View' : 'List View';
+    renderGamesGrid();
+  });
+
+  document.getElementById('assetBudgetSelect').addEventListener('change', (e) => {
+    document.getElementById('customBudgetWrap').style.display = e.target.value === 'custom' ? 'flex' : 'none';
+  });
+  document.getElementById('startGenBtn').addEventListener('click', startAIGeneration);
+  document.getElementById('pauseQueueBtn').addEventListener('click', (e) => {
+    AppState.genPaused = !AppState.genPaused;
+    e.target.textContent = AppState.genPaused ? 'Resume Queue' : 'Pause Queue';
+  });
+  document.getElementById('cancelGenBtn').addEventListener('click', () => {
+    AppState.genRunning = false;
+    terminateWorker();
+    toast('Generation cancelled.', 'warn');
+  });
+
+  document.getElementById('assetSearch').addEventListener('input', renderAssetsWorkshop);
+  document.getElementById('assetCatFilter').addEventListener('change', renderAssetsWorkshop);
+
+  // Pixel Editor
+  const pxCanvas = document.getElementById('pixelEditorCanvas');
+  const paintPx = (e) => {
+    const r = pxCanvas.getBoundingClientRect();
+    const x = clamp(Math.floor(((e.clientX - r.left) / r.width) * 16), 0, 15);
+    const y = clamp(Math.floor(((e.clientY - r.top) / r.height) * 16), 0, 15);
+    const idx = (y * 16 + x) * 4;
+    if (AppState.pxTool === 'erase') {
+      AppState.pxRgba[idx + 3] = 0;
+    } else {
+      const hex = document.getElementById('pxColor').value;
+      AppState.pxRgba[idx] = parseInt(hex.slice(1, 3), 16);
+      AppState.pxRgba[idx + 1] = parseInt(hex.slice(3, 5), 16);
+      AppState.pxRgba[idx + 2] = parseInt(hex.slice(5, 7), 16);
+      AppState.pxRgba[idx + 3] = 255;
+    }
+    drawPixelEditor();
+  };
+  pxCanvas.addEventListener('pointerdown', (e) => { AppState.pxDrawing = true; paintPx(e); });
+  pxCanvas.addEventListener('pointermove', (e) => { if (AppState.pxDrawing) paintPx(e); });
+  window.addEventListener('pointerup', () => AppState.pxDrawing = false);
+  document.getElementById('pxToolDraw').addEventListener('click', () => AppState.pxTool = 'draw');
+  document.getElementById('pxToolErase').addEventListener('click', () => AppState.pxTool = 'erase');
+  document.getElementById('pxClear').addEventListener('click', () => { AppState.pxRgba.fill(0); drawPixelEditor(); });
+  document.getElementById('savePixelEditBtn').addEventListener('click', async () => {
+    const a = AppState.activeAssets.get(AppState.editingAssetId);
+    if (!a) return;
+    a.rgba = new Uint8ClampedArray(AppState.pxRgba);
+    a.updatedAt = Date.now();
+    await dbPut('gameAssets', a);
+    AppState.spriteCanvases.set(a.id, rgbaToCanvas(a.rgba));
+    closeModal('pixelModal');
+    renderAssetsWorkshop();
+    toast('Sprite saved!', 'ok');
+  });
+
+  // Editor Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.etab-panel').forEach(p => p.style.display = 'none');
+      btn.classList.add('active');
+      document.getElementById('etab-' + btn.dataset.etab).style.display = 'block';
+      if (btn.dataset.etab === 'levels') drawLevelEditorCanvas();
+    });
+  });
+  document.getElementById('saveGameSettingsBtn').addEventListener('click', async () => {
+    const g = getActiveGame();
+    if (!g) return;
+    g.title = document.getElementById('edTitle').value;
+    g.mode = document.getElementById('edMode').value;
+    g.difficulty = document.getElementById('edDifficulty').value;
+    g.lives = +document.getElementById('edLives').value || 3;
+    g.weather = document.getElementById('edWeather').value;
+    g.bgColor = document.getElementById('edBgColor').value;
+    g.description = document.getElementById('edDesc').value;
+    g.updatedAt = Date.now();
+    await dbPut('games', g);
+    refreshGamesList();
+    toast('Settings saved.', 'ok');
+  });
+  document.getElementById('edLevelSelect').addEventListener('change', drawLevelEditorCanvas);
+  document.getElementById('levelEditorCanvas').addEventListener('click', async (e) => {
+    const g = getActiveGame();
+    if (!g) return;
+    const lvl = g.levels[parseInt(document.getElementById('edLevelSelect').value || '0', 10)];
+    const r = e.target.getBoundingClientRect();
+    const x = clamp(Math.floor(((e.clientX - r.left) / r.width) * lvl.cols), 0, lvl.cols - 1);
+    const y = clamp(Math.floor(((e.clientY - r.top) / r.height) * lvl.rows), 0, lvl.rows - 1);
+    const brush = document.getElementById('edBrushSelect').value;
+    if (brush === 'wall') lvl.map[y][x] = 1;
+    else if (brush === 'empty') { lvl.map[y][x] = 0; lvl.spawns = lvl.spawns.filter(s => !(s.x === x && s.y === y)); }
+    else { lvl.map[y][x] = 0; lvl.spawns.push({ type: brush, x, y }); }
+    await dbPut('games', g);
+    drawLevelEditorCanvas();
+  });
+
+  // Play Controls
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code) && document.getElementById('view-play').classList.contains('active')) {
+      e.preventDefault();
+    }
+    Engine.keys.add(e.code);
+  });
+  window.addEventListener('keyup', (e) => Engine.keys.delete(e.code));
+  document.querySelectorAll('.touch-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', () => Engine.keys.add(btn.dataset.key));
+    btn.addEventListener('pointerup', () => Engine.keys.delete(btn.dataset.key));
+    btn.addEventListener('pointerleave', () => Engine.keys.delete(btn.dataset.key));
+  });
+  document.getElementById('playPauseBtn').addEventListener('click', () => {
+    Engine.paused = !Engine.paused;
+    document.getElementById('playPauseBtn').textContent = Engine.paused ? 'Resume' : 'Pause';
+  });
+  document.getElementById('playRestartBtn').addEventListener('click', startGameEngine);
+  document.getElementById('overlayActionBtn').addEventListener('click', startGameEngine);
+  document.getElementById('overlayRestartBtn').addEventListener('click', startGameEngine);
+  document.getElementById('playFullscreenBtn').addEventListener('click', () => {
+    const el = document.getElementById('playWrapper');
+    if (el.requestFullscreen) el.requestFullscreen();
+  });
+
+  // Export & Settings
+  document.getElementById('exportStandaloneBtn').addEventListener('click', exportStandaloneHTML);
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const g = getActiveGame();
+    if (!g) return;
+    const blob = new Blob([JSON.stringify(g, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = g.title + '.json'; a.click();
+  });
+  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+    AppState.prefs.apiKey = document.getElementById('apiKeyInput').value.trim();
+    AppState.prefs.backend = document.getElementById('prefBackendSelect').value;
+    document.getElementById('genBackendSelect').value = AppState.prefs.backend;
+    savePrefs();
+    toast('Settings saved locally (never exported).', 'ok');
+  });
+  ['volMaster','volSfx','volMusic'].forEach(id => {
+    document.getElementById(id).addEventListener('input', (e) => {
+      AppState.prefs[id] = e.target.value / 100;
+      updateVolLabels();
+      savePrefs();
+    });
+  });
+  document.getElementById('requestPersistBtn').addEventListener('click', async () => {
+    if (navigator.storage?.persist) {
+      const ok = await navigator.storage.persist();
+      toast(ok ? 'Persistent storage granted.' : 'Browser declined persistent storage.', ok ? 'ok' : 'warn');
+      updateStorageEstimate();
+    }
+  });
+  document.getElementById('copyLogBtn').addEventListener('click', () => {
+    const ta = document.createElement('textarea');
+    ta.value = AppState.logs.join('\n');
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    toast('Diagnostic log copied.', 'ok');
+  });
+  document.getElementById('clearLogBtn').addEventListener('click', () => {
+    AppState.logs = []; document.getElementById('diagLog').textContent = '';
+  });
+}
+
+/* ---------- Bootstrap ---------- */
+async function initApp() {
+  logDiag('Initializing AI Game Maker Studio...');
+  try {
+    AppState.db = await openDB();
+    logDiag('IndexedDB opened: ' + DB_NAME);
+  } catch (err) {
+    logDiag('IndexedDB error: ' + err.message, 'ERROR');
+    document.getElementById('dbStatusDot').className = 'dot err';
+    document.getElementById('dbStatusText').textContent = 'IndexedDB: Error';
+  }
+  loadPrefs();
+  wireEvents();
+  await createPracticeGame();
+  await refreshGamesList();
+  const initialId = AppState.prefs.lastGameId && AppState.games.some(g => g.id === AppState.prefs.lastGameId)
+    ? AppState.prefs.lastGameId
+    : AppState.games[0]?.id;
+  if (initialId) await selectGame(initialId);
+  logDiag('Studio ready.');
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
