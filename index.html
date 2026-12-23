@@ -2,14 +2,26 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PixelForge — Open World Studio</title>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#101216;--panel:#191d23;--border:#303640;--text:#edf0f4;--muted:#9ba6b5;--accent:#b7f47e}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}button,input,textarea,select{font:inherit;color:inherit}button{border:1px solid var(--border);border-radius:8px;background:#252a33;padding:9px 14px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:#172412;font-weight:700;border-color:transparent}input,textarea,select{background:#11151b;border:1px solid var(--border);border-radius:8px;padding:10px;width:100%}textarea{resize:vertical;min-height:95px}a{color:var(--accent)}header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap}header strong{font-size:21px;letter-spacing:-.8px}.mark{color:var(--accent)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);min-height:calc(100vh - 64px)}aside{border-right:1px solid var(--border);padding:18px;min-width:0}main{padding:24px;min-width:0;max-width:1450px;width:100%}section,.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px}h1{font-size:34px;line-height:1.12;letter-spacing:-1.2px;margin:0 0 10px}h2{font-size:17px;margin:0 0 12px}p{margin:6px 0 12px;color:var(--muted)}label{display:block;color:var(--muted);font-size:12px;margin:8px 0 4px}input[type=checkbox]{width:auto;accent-color:var(--accent)}.muted,small{color:var(--muted)}.project{display:block;width:100%;text-align:left;margin:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.project.active{border-color:var(--accent)}.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button[aria-selected=true]{background:#354431;color:var(--accent);border-color:#5b7847}.view[hidden], [hidden]{display:none!important}#plan,#log{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:350px;overflow:auto;font-size:12px;color:#d0d9e4}#editor{font:13px/1.5 ui-monospace,monospace;min-height:460px;tab-size:2;white-space:pre;overflow:auto}#preview{width:100%;height:min(65vh,720px);background:#090b10;border:1px solid var(--border);border-radius:8px}#preview:fullscreen{width:100vw;height:100vh}.assetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}.asset{background:#11151b;border:1px solid var(--border);padding:10px;border-radius:8px;min-width:0}.asset img{width:72px;height:72px;display:block;margin:auto;image-rendering:pixelated;object-fit:contain}.asset strong{display:block;overflow-wrap:anywhere}.asset input{font-size:12px;padding:6px}.asset button{padding:5px 8px;font-size:12px}#status{min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--accent)}.warning{color:#ffd68e}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hero{padding:24px;background:radial-gradient(ellipse at 90% 0,#2b442f,transparent 58%),var(--panel)}@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-right:none;border-bottom:1px solid var(--border)}main{padding:14px}header{padding:12px}h1{font-size:27px}.split{grid-template-columns:1fr}#preview{height:60vh}}
+#draftBar{border-top:1px solid var(--border);padding-top:12px}#draftBar small{display:block;margin-bottom:8px}#limitHelp{display:block;margin:6px 0}#settings small{font-size:12px}#draftInfo{color:var(--text)}
 </style></head><body>
 <header><strong><span class="mark">◩</span> PixelForge <small>Open World Studio</small></strong><div class="row"><a id="classic" href="arcade.html">Classic arcade & saved worlds</a><button id="settingsBtn">AI settings</button></div></header>
 <div class="layout"><aside>
 <section><h2>Your games</h2><div class="row"><button id="newBtn" class="primary">New game</button><button id="importBtn">Import</button><input type="file" id="importFile" accept=".json,.html,.htm" hidden></div><div id="projects"></div></section>
-<section id="settings" hidden><h2>AI settings</h2><label for="key">DeepSeek API key (session only)</label><input id="key" type="password" autocomplete="off" placeholder="sk-…"><label for="model">Model</label><input id="model" value="deepseek-flash"><button id="checkApi">Check key and model</button> <button id="forget">Clear key</button><p id="apiResult" role="status"></p><label for="tokens">Requested code output limit</label><input id="tokens" type="number" min="2048" max="150000" value="150000"><label for="device">Tessera device</label><select id="device"><option value="local">Local polygons only</option><option>auto</option><option>wasm</option><option>webgpu</option></select><p>Provider limits and charges apply. The API key is never included in games or backups.</p><button id="persistBtn">Request durable browser storage</button></section>
+<section id="settings" hidden><h2>AI settings</h2><label for="key">DeepSeek API key (session only)</label><input id="key" type="password" autocomplete="off" placeholder="sk-…"><label for="model">Model</label><input id="model" value="deepseek-flash"><button id="checkApi">Check key and model</button> <button id="forget">Clear key</button><p id="apiResult" role="status"></p><label for="tokens">Output tokens per response</label>
+<input id="tokens" type="number" min="2048" max="393216" value="150000" aria-describedby="limitHelp">
+<small id="limitHelp"></small>
+<label for="autoParts">Extra responses per stage</label>
+<select id="autoParts"><option value="0">Manual only</option><option value="1" selected>1 automatic</option><option value="2">2 automatic</option><option value="3">3 automatic</option></select>
+<small>Planning and coding use the same limit with thinking mode off. Extra requests can increase charges. Stop anytime and resume a saved draft.</small><label for="device">Tessera device</label><select id="device"><option value="local">Local polygons only</option><option>auto</option><option>wasm</option><option>webgpu</option></select><p>Provider limits and charges apply. The API key is never included in games or backups.</p><button id="persistBtn">Request durable browser storage</button></section>
 <section><h2>Project actions</h2><div class="row"><button id="saveBtn">Save</button><button id="backupBtn">Backup JSON</button><button id="exportBtn">Export HTML</button><button id="deleteBtn">Delete</button></div><p id="storage">Browser storage: connecting…</p></section>
 </aside><main>
-<section class="hero"><h1>Build the game you imagine.</h1><p>Original code, custom mechanics, procedural worlds and local Tessera artwork. No genre templates or fixed gameplay rules.</p><label for="title">Game name</label><input id="title" placeholder="Untitled game"><label for="idea">Describe your world, graphics, gameplay, missions and controls</label><textarea id="idea" rows="5" placeholder="A huge seamless lunar colony survival game with caves, rovers, multiple settlements, realistic terrain, base interiors and resource trading…"></textarea><div class="split"><div><label for="scale">World design target</label><select id="scale"><option value="auto">Match my request</option><option value="large">Large seamless open world</option><option value="massive">Massive / streamed procedural world</option><option value="compact">Compact focused game</option></select></div><div><label for="assetCount">Tessera artwork budget</label><input id="assetCount" type="number" min="1" max="64" value="16"><label><input id="useArt" type="checkbox" checked> Generate local artwork before coding</label></div></div><div class="row"><button class="primary" id="generateBtn">Design + generate game</button><button id="sampleBtn">Try streamed world demo</button><button id="stopBtn" disabled>Stop</button></div><p id="status" role="status"></p></section>
+<section class="hero"><h1>Build the game you imagine.</h1><p>Original code, custom mechanics, procedural worlds and local Tessera artwork. No genre templates or fixed gameplay rules.</p><label for="title">Game name</label><input id="title" placeholder="Untitled game"><label for="idea">Describe your world, graphics, gameplay, missions and controls</label><textarea id="idea" rows="5" placeholder="A huge seamless lunar colony survival game with caves, rovers, multiple settlements, realistic terrain, base interiors and resource trading…"></textarea><div class="split"><div><label for="scale">World design target</label><select id="scale"><option value="auto">Match my request</option><option value="large">Large seamless open world</option><option value="massive">Massive / streamed procedural world</option><option value="compact">Compact focused game</option></select></div><div><label for="assetCount">Tessera artwork budget</label><input id="assetCount" type="number" min="1" max="64" value="16"><label><input id="useArt" type="checkbox" checked> Generate local artwork before coding</label></div></div><div class="row"><button class="primary" id="generateBtn">Design + generate game</button><button id="sampleBtn">Try streamed world demo</button><button id="stopBtn" disabled>Stop</button></div><p id="status" role="status"></p>
+<div id="draftBar" hidden>
+<strong>Unfinished build</strong>
+<small id="draftInfo"></small>
+<div class="row"><button id="resumeBtn" class="primary">Resume generation</button><button id="downloadDraft">Download draft</button><button id="discardDraft">Discard draft</button></div>
+<small>Resume uses the original brief and your current API settings. It can incur additional charges.</small>
+</div></section>
 <div class="tabs" id="tabs"><button data-tab="play" aria-selected="true">Play & test</button><button data-tab="edit" aria-selected="false">Edit / AI revise</button><button data-tab="assets" aria-selected="false">Tessera artwork</button><button data-tab="design" aria-selected="false">Design & history</button></div>
 <section class="view" id="view-play"><div class="row"><h2 style="margin-right:auto">Game preview</h2><button id="runBtn" class="primary">Run current code</button><button id="fullBtn">Fullscreen</button><button id="unloadBtn">Stop preview</button></div><iframe id="preview" title="Isolated generated game" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen"></iframe><div class="row"><h2 style="margin:12px auto 0 0">Diagnostics</h2><button id="repairBtn">AI fix reported errors</button><button id="clearLogBtn">Clear</button></div><pre id="log"></pre></section>
 <section class="view" id="view-edit" hidden><h2>AI revisions</h2><textarea id="revision" placeholder="Add a third-person camera, improve the terrain and add three new vehicles. Keep everything else."></textarea><div class="row"><button class="primary" id="reviseBtn">Apply AI changes</button><button id="applyCodeBtn">Save code & run</button></div><label for="editor">Complete game HTML — edit any code</label><textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Generated game source will appear here…"></textarea></section>
@@ -50,7 +62,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const $=id=>document.getElementById(id), ui={title:$('title'),idea:$('idea'),scale:$('scale'),code:$('editor')};
 const threeRuntime=$('threeRuntime').textContent;
 let db, projects=[], current=null, busy=false, controller, worker, manualBase=null, previewToken='', previewId='', diagnostics=[], activeTab='play', revisionCounter=0, persistTimer;
-const API='https://api.deepseek.com/chat/completions';
 const stamp=()=>new Date().toISOString(), uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), cap=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(Number(v)||a)));
 const escScript=s=>String(s).replace(/<\/script/gi,'<\\/script');
 const jsonScript=x=>JSON.stringify(x).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
@@ -65,19 +76,221 @@ async function saveProject({silent=false}={}){if(!current)return;sync();if(manua
 function autoSave(){clearTimeout(persistTimer);persistTimer=setTimeout(()=>{if(!busy)saveProject({silent:true}).catch(()=>{})},800)}
 for(const el of Object.values(ui))el.addEventListener('input',()=>{if(el===ui.code&&!manualBase&&current?.code&&current.code!==ui.code.value)manualBase={at:stamp(),label:'Before manual edit',code:current.code,plan:structuredClone(current.plan),assets:structuredClone(current.assets)};autoSave()});
 function renderProjects(){const root=$('projects');root.replaceChildren();for(const p of projects.sort((a,b)=>b.updated.localeCompare(a.updated))){const b=document.createElement('button');b.className='project'+(current?.id===p.id?' active':'');b.textContent=p.title;b.onclick=async()=>{if(busy)return;clearTimeout(persistTimer);if(current)await saveProject({silent:true}).catch(()=>{});loadProject(projects.find(x=>x.id===p.id))};root.append(b)}}
-function loadProject(p){stopPreview();manualBase=null;current=structuredClone(p);ui.title.value=current.title;ui.idea.value=current.idea;ui.scale.value=current.scale||'auto';ui.code.value=current.code||'';renderAssets();renderHistory();renderProjects();$('plan').textContent=current.plan?JSON.stringify(current.plan,null,2):'No design generated yet.';status('');diagnostics=[];renderLog()}
+function loadProject(p){stopPreview();manualBase=null;current=structuredClone(p);ui.title.value=current.title;ui.idea.value=current.idea;ui.scale.value=current.scale||'auto';ui.code.value=current.code||'';renderAssets();renderHistory();renderProjects();$('plan').textContent=current.plan?JSON.stringify(current.plan,null,2):'No design generated yet.';status('');renderDraft();diagnostics=[];renderLog()}
 function renderHistory(){const h=$('history');h.replaceChildren();for(const [i,r] of (current?.history||[]).entries()){const b=document.createElement('button');b.textContent='Restore '+r.label+' · '+new Date(r.at).toLocaleString();b.onclick=async()=>{if(busy||!confirm('Restore this revision? Your current code will also be retained.'))return;sync();const old=current.history[i];snapshot('Before restore');ui.code.value=old.code;current.code=old.code;current.plan=old.plan||current.plan;if(old.assets)current.assets=structuredClone(old.assets);$('plan').textContent=JSON.stringify(current.plan,null,2);renderAssets();renderHistory();await saveProject({silent:true}).catch(()=>{});runPreview()};h.append(b)}}
 function snapshot(label){sync();if(manualBase){current.history.unshift(manualBase);manualBase=null}if(current.code)current.history.unshift({label,at:stamp(),code:current.code,plan:structuredClone(current.plan),assets:structuredClone(current.assets)});renderHistory()}
 function addLog(kind,message){diagnostics.push({kind,message:String(message).slice(0,3000),time:new Date().toLocaleTimeString()});if(diagnostics.length>200)diagnostics.shift();renderLog()}
 function renderLog(){$('log').textContent=diagnostics.map(d=>'['+d.time+'] '+d.kind+': '+d.message).join('\n')||'No diagnostics yet.'}
-function busyMode(value){busy=value;for(let id of ['generateBtn','reviseBtn','repairBtn','newBtn','importBtn','deleteBtn','sampleBtn','paintAllBtn','addAssetBtn','applyCodeBtn','saveBtn','backupBtn','exportBtn','runBtn'])$(id).disabled=value;$('stopBtn').disabled=!value;for(let e of Object.values(ui))e.disabled=value;for(let b of $('assets').querySelectorAll('button,input'))b.disabled=value}
+function busyMode(value){busy=value;for(let id of ['resumeBtn','discardDraft','downloadDraft','tokens','autoParts','assetCount','useArt','device','model','revision','generateBtn','reviseBtn','repairBtn','newBtn','importBtn','deleteBtn','sampleBtn','paintAllBtn','addAssetBtn','applyCodeBtn','saveBtn','backupBtn','exportBtn','runBtn'])$(id).disabled=value;$('stopBtn').disabled=!value;for(let e of Object.values(ui))e.disabled=value;for(let b of $('assets').querySelectorAll('button,input'))b.disabled=value;renderDraft()}
 function begin(){if(busy)throw Error('Another task is running');controller=new AbortController();busyMode(true);return controller.signal}
 function end(){busyMode(false);controller=null;worker?.terminate();worker=null}
 $('stopBtn').onclick=()=>{controller?.abort();worker?.terminate();status('Stopping…')};
-function apiConfig(){let key=$('key').value.trim();if(!key){$('settings').hidden=false;$('key').focus();throw Error('Enter your DeepSeek API key in AI settings.')}return {key,model:$('model').value.trim()||'deepseek-flash',max:cap($('tokens').value,2048,150000)}}
-async function ask(messages,{json=false,limit,stage='Generating',signal}={}){const cfg=apiConfig();let res=await fetch(API,{method:'POST',redirect:'error',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model,messages,max_tokens:limit||cfg.max,stream:true,...(json?{response_format:{type:'json_object'}}:{})})});if(!res.ok)throw Error('DeepSeek '+res.status+': '+'Request rejected'+' (adjust model/output ceiling in settings if rejected).');if(!res.body)throw Error('No response stream');let reader=res.body.getReader(),dec=new TextDecoder(),buffer='',answer='',finish='',reason=0;function consume(line){if(!line.startsWith('data:'))return;let raw=line.slice(5).trim();if(!raw||raw==='[DONE]')return;let event=JSON.parse(raw);if(event.error)throw Error('API stream error');let c=event.choices?.[0];if(c){answer+=c.delta?.content||'';reason+=(c.delta?.reasoning_content||'').length;finish=c.finish_reason||finish}}while(true){let {value,done}=await reader.read();buffer+=dec.decode(value,{stream:!done});let lines=buffer.split(/\r?\n/);buffer=lines.pop();for(let l of lines)consume(l);if(done){if(buffer)consume(buffer);break}status(stage+' · '+answer.length.toLocaleString()+' output characters · '+reason.toLocaleString()+' reasoning characters')}if(finish==='length')throw Error('DeepSeek output was truncated. Increase supported model limit or narrow this generation. Previous code stays intact.');if(!answer.trim())throw Error('DeepSeek returned no code.');return answer.trim()}
-const PLAN_PROMPT=`You are the creative director and technical lead for a custom browser video game. Plan the user's exact game, not a preset. Return JSON with title, pitch, world, mechanics, progression, controls, artDirection, architecture, verification, and assets: [{id,prompt,purpose,layers}]. Give each reusable entity a stable descriptive ID, a specific gameplay role and a distinct silhouette. Never output emoji. Use 2–7 concrete visual words, e.g. "neon pink coupe facing left". Include offline artwork for each as layers of 3–7 filled polygons, back to front. Each polygon is ["#RRGGBB",x1,y1,x2,y2,x3,y3,...] on a transparent 32 by 32 grid, coordinates 1 through 31. Draw recognizable silhouettes with interior details. JSON is ONLY a planning document, never a runtime rules contract. Invent unique mechanics, levels, characters, buildings, physics, AI and interface systems as required. For large worlds design seamless deterministic chunk streaming, origin rebasing if needed, LOD, pooled entities, culling, procedural content and persistent world changes; don't allocate the whole map. Include landmarks, travel, distinct regions, interiors where asked, and meaningful activities, not empty terrain. For Tessera assets choose objects that benefit from pixel sprites (items, icons, decals, 2D art, voxel references); each prompt should be a simple English object description, typically 2–7 words, e.g. "red lunar rover side view". No style/size/transparency boilerplate. Assets may be used as texture, UI, sprite or voxel source; geometry must be independently designed for 3D. Honor requested visual style, platforms and explicit requirements. Do not invent limitations from other games. Budget assets within provided maximum. Plan realistic technical scope without silently dropping user features.`;
-const CODE_PROMPT=`You are a senior game development studio. Produce the ENTIRE original playable game as one HTML document, beginning <!doctype html> and ending </html>. Output HTML only, no Markdown or JSON. Write custom JavaScript and CSS directly for this game. There is NO template, preset, predefined rule engine, entity cap, terrain cap or gameplay schema. Implement actual requested mechanics, unique environments, vehicles, buildings, character designs, levels, weather, interactions, missions, physics, AI, upgrades and polished UI as appropriate. Do not fake features with labels or empty buttons. Use realistic procedural models and materials rather than scattered emoji or untextured boxes when realistic 3D is requested.
+// DeepSeek chat completions. Store only visible output, never keys or reasoning.
+const MAX_OUTPUT=393216;
+function outputLimit(field){
+ const n=Number(field.value)||Number(field.defaultValue);
+ return Math.max(2048,Math.min(MAX_OUTPUT,Math.floor(n)));
+}
+function configureLimit(field,help){
+ const update=()=>{
+   const n=outputLimit(field),adjusted=n!==Number(field.value);
+   help.textContent=(adjusted?'Adjusted to ':'Up to ')+n.toLocaleString()+' tokens per response. DeepSeek maximum 393,216.';
+   help.classList.toggle('warning',adjusted);
+ };
+ field.addEventListener('input',update);
+ field.addEventListener('change',()=>{update();field.value=outputLimit(field)});
+ update();
+}
+function apiFailure(code){
+ const detail={400:'Check the model, request size and remaining context.',401:'Check your API key in settings.',402:'Check your DeepSeek balance.',403:'Access denied.',422:'Check your model and request settings.',429:'Rate limited. Wait before trying again.'};
+ return Error('DeepSeek HTTP '+code+'. '+(detail[code]||'Try again later.'));
+}
+// A prefix can end inside a string or even a word. Keep every character intact.
+async function readPart(cfg,messages,{json,prefix='',signal,update}){
+ signal.throwIfAborted();
+ const input=prefix?[...messages,{role:'assistant',content:prefix,prefix:true}]:messages;
+ const body={model:cfg.model,messages:input,max_tokens:cfg.max,stream:true,thinking:{type:'disabled'}};
+ // Only a fresh JSON document should use JSON mode. A suffix is not a JSON document.
+ if(json&&!prefix)body.response_format={type:'json_object'};
+ const request=url=>fetch(url,{method:'POST',redirect:'error',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.key},body:JSON.stringify(body)});
+ let res=await request(prefix?'https://api.deepseek.com/beta/chat/completions':'https://api.deepseek.com/chat/completions');
+ let plain=false;
+ if(prefix&&[400,404,405,422].includes(res.status)){
+   // Older routes without prefix support can still return the missing suffix.
+   plain=true;
+   body.messages=[...messages,{role:'assistant',content:prefix},{role:'user',content:'The response stopped mid-file. Output ONLY the missing '+(json?'JSON':'HTML')+' suffix, starting at the very next character. No repeated text, explanation or Markdown.'}];
+   res=await request('https://api.deepseek.com/chat/completions');
+ }
+ if(!res.ok)throw apiFailure(res.status);
+ if(!res.body)throw Error('DeepSeek returned no stream.');
+ let text='',finish='',buffer='',done=false,usage=null,reason=0,last=0;
+ const reader=res.body.getReader(),decoder=new TextDecoder();
+ function publish(force=false){
+   const now=performance.now();
+   if(force||now-last>150){last=now;update(text,reason)}
+ }
+ function line(value){
+   if(!value.startsWith('data:'))return;
+   const raw=value.slice(5).trim();
+   if(!raw)return;
+   if(raw==='[DONE]'){done=true;return}
+   const data=JSON.parse(raw);
+   if(data.error)throw Error('DeepSeek reported a streaming error.');
+   if(data.usage)usage=data.usage;
+   const c=data.choices?.[0];
+   if(!c)return;
+   text+=c.delta?.content??c.message?.content??'';
+   reason+=(c.delta?.reasoning_content||'').length;
+   if(c.finish_reason)finish=c.finish_reason;
+   publish();
+ }
+ try{
+   while(!done){
+     const chunk=await reader.read();
+     buffer+=decoder.decode(chunk.value,{stream:!chunk.done});
+     const lines=buffer.split(/\r?\n/);buffer=lines.pop();
+     for(const l of lines)line(l);
+     if(chunk.done){if(buffer.trim())line(buffer);break}
+   }
+ }catch(e){
+   // A dropped connection may end mid-event. Reuse only fully decoded deltas.
+   if(signal.aborted||!text||!(e instanceof TypeError||e instanceof SyntaxError))throw e;
+   finish='interrupted';
+ }finally{
+   publish(true);
+   reader.cancel().catch(()=>{});
+ }
+ signal.throwIfAborted();
+ if(finish&&!['stop','length','interrupted'].includes(finish))throw Error('DeepSeek stopped ('+finish+'). Review the request.');
+ return {text,finish,plain,usage};
+}
+function combine(prefix,suffix,plain,json){
+ if(!prefix)return suffix;
+ if(!suffix)return prefix;
+ if(suffix.startsWith(prefix))return suffix;
+ // Some providers respond with a new document even when asked for a suffix.
+ if(!json&&/^\s*(?:```html\s*)?(?:<!doctype\s+html|<html[\s>])/i.test(suffix))return suffix;
+ if(json&&/^\s*\{/.test(suffix)){
+   try{JSON.parse(prefix+suffix);return prefix+suffix}catch{}
+   try{JSON.parse(suffix);return suffix}catch{}
+ }
+ // The beta prefix endpoint preserves literal repeated code. De-duplicate
+ // overlapping lines only when using the conventional chat fallback.
+ if(plain){
+   suffix=suffix.replace(/^\s*```(?:html|json|js|javascript)?\s*\n/i,'');
+   for(let n=Math.min(prefix.length,suffix.length,2048);n>=16;n--){
+     if(prefix.endsWith(suffix.slice(0,n)))return prefix+suffix.slice(n);
+   }
+ }
+ return prefix+suffix;
+}
+configureLimit($('tokens'),$('limitHelp'));
+function apiConfig(){
+ const key=$('key').value.trim();
+ if(!key){$('settings').hidden=false;$('key').focus();throw Error('Enter your DeepSeek API key in AI settings.')}
+ const max=outputLimit($('tokens'));$('tokens').value=max;
+ return {key,model:$('model').value.trim()||'deepseek-flash',max,extra:cap($('autoParts').value,0,3)};
+}
+const phases={plan:'Planning',art:'Drawing assets',code:'Writing game',revise:'Revising game',repair:'Repairing game'};
+function renderDraft(){
+ const job=current?.pendingBuild;
+ $('draftBar').hidden=!job||busy;
+ if(!job)return;
+ $('draftInfo').textContent=phases[job.phase]+' · '+job.text.length.toLocaleString()+' draft characters · '+job.calls+' requests started';
+ $('downloadDraft').disabled=!job.text;
+}
+$('downloadDraft').onclick=()=>download(current.pendingBuild.text,filename()+'-partial.txt','text/plain');
+$('discardDraft').onclick=async()=>{
+ if(busy||!current.pendingBuild||!confirm('Discard only the unfinished build? The saved game will stay unchanged.'))return;
+ delete current.pendingBuild;renderDraft();
+ await saveProject({silent:true}).catch(()=>{});status('Draft discarded.');
+};
+function assess(text,isPlan,finish){
+ if(!text.trim())return {retry:'empty',problem:'No visible output'};
+ if(isPlan){
+   try{return {value:parsePlan(text)}}catch{
+     const starts=/^\s*(?:```json\s*)?\{/i.test(text);
+     return {retry:starts&&(finish!=='stop'||!text.trimEnd().endsWith('}'))?'continue':'replace',problem:'Incomplete design JSON'};
+   }
+ }
+ if(finish==='length'&&text.length<16)return {retry:'continue',problem:'Incomplete HTML header'};
+ if(!/<!doctype\s+html|<html[\s>]/i.test(text))return {retry:'replace',problem:'Missing HTML document'};
+ if(!/<\/html\s*>\s*(?:```)?\s*$/i.test(text))return {retry:'continue',problem:'HTML stopped before the closing tag'};
+ try{
+   const code=cleanCode(text);
+   const template=document.createElement('template');template.innerHTML=code;
+   const scripts=[...template.content.querySelectorAll('script')].filter(s=>!s.src&&s.textContent.trim()&&/^(?:module|(?:application|text)\/(?:java|ecma)script)?$/i.test(s.type));
+   if(!scripts.length)throw Error('No inline game script');
+   // Parse ordinary game scripts without executing them in the studio.
+   for(const s of scripts)if(s.type!=='module')new Function(s.textContent);
+   return {value:code};
+ }catch(e){return {retry:'replace',problem:'Invalid game script. '+e.message}}
+}
+function buildMessages(job){
+ const isPlan=job.phase==='plan',editing=job.kind!=='code';
+ const payload=isPlan?{request:job.idea,worldScale:job.scale,assetBudget:job.budget,drawAssets:job.art}
+   :editing?{revision:job.instruction,originalRequest:job.idea,worldScale:job.scale,design:current.plan,assets:manifest(),diagnostics:job.diagnostics,existingHTML:job.base}
+   :{request:job.idea,worldScale:job.scale,design:job.plan,assets:manifest(job.assets)};
+ const msgs=[{role:'system',content:isPlan?PLAN_PROMPT:CODE_PROMPT},{role:'user',content:JSON.stringify(payload)}];
+ if(job.retry==='replace'||job.retry==='empty'){
+   if(!isPlan&&job.text.trim())msgs.push({role:'assistant',content:job.text});
+   msgs.push({role:'user',content:isPlan?
+     'Return one compact JSON object. Use brief descriptions and only essential assets. Omit polygon layers if needed. Do not include code.':
+     'The last response failed validation. '+job.problem+'. Return the entire corrected, complete playable HTML file. Keep it concise, with working controls and no placeholders.'});
+ }
+ return msgs;
+}
+async function checkpoint(){
+ await saveProject({silent:true}).catch(()=>{});
+}
+async function writePhase(job,cfg,signal){
+ const isPlan=job.phase==='plan',stage=phases[job.phase];
+ let lastSave=Date.now();
+ for(let attempt=0;attempt<=cfg.extra;attempt++){
+   signal.throwIfAborted();
+   const prior=job.text;
+   if(prior){
+     const saved=assess(prior,isPlan,job.finish);
+     if(saved.value)return saved.value;
+     job.retry=saved.retry;job.problem=saved.problem;
+   }
+   const prefix=job.retry==='continue'?prior:'';
+   // Account for earlier content on large continuations. Leave room for message formatting.
+   const max=prefix&&job.totalTokens?Math.min(cfg.max,1000000-job.totalTokens-1024):cfg.max;
+   if(max<1)throw Error('The combined request and draft have filled the model context. Download the draft before starting a new build.');
+   const label=stage+' · '+(prefix?'continuing':job.retry?'retrying':'starting')+' · request '+(job.calls+1)+' · up to '+max.toLocaleString()+' tokens';
+   status(label);
+   const messages=buildMessages(job);
+   job.calls++;
+   const part=await readPart({...cfg,max},messages,{json:isPlan,prefix,signal,update:(text,reason)=>{
+     if(text)job.text=prefix+text;
+     status(label+' · '+job.text.length.toLocaleString()+' characters'+(reason?' · '+reason.toLocaleString()+' reasoning characters':''));
+     if(text&&Date.now()-lastSave>15000){
+       lastSave=Date.now();checkpoint();
+     }
+   }});
+   job.text=part.text.trim()?combine(prefix,part.text,part.plain,isPlan):prior;
+   job.finish=part.finish;
+   job.totalTokens=part.usage?.total_tokens||0;
+   if(part.plain)job.calls++;
+   const result=assess(job.text,isPlan,job.finish);
+   const tokens=part.usage?.completion_tokens;
+   const event=stage+' · request '+job.calls+' · '+(tokens!=null?tokens.toLocaleString()+' tokens':part.text.length.toLocaleString()+' characters')+' · '+(part.finish||'stream ended');
+   job.log.push(event);
+   if(result.value)return result.value;
+   job.retry=result.retry;job.problem=result.problem;
+   await checkpoint();
+   if(prior&&job.text===prior)break;
+ }
+ if(isPlan){
+   // The game brief is sufficient to code a game even if the optional design failed.
+   job.notice='Design was incomplete. Used your original request without a generated asset plan.';
+   return {title:current.title,assets:[],note:job.notice};
+ }
+ throw Error(job.problem+'. '+(job.finish==='length'?'DeepSeek reached its response or context limit. ':'')+'Resume to request more output.');
+}
+const PLAN_PROMPT=`You are the creative director and technical lead for a custom browser video game. Plan the user's exact game, not a preset. Return JSON with title, pitch, world, mechanics, progression, controls, artDirection, architecture, verification, and assets: [{id,prompt,purpose,layers}]. Give each reusable entity a stable descriptive ID, a specific gameplay role and a distinct silhouette. Never output emoji. Use 2–7 concrete visual words, e.g. "neon pink coupe facing left". When drawAssets is true include offline artwork for each as layers of 3–7 filled polygons, back to front. Each polygon is ["#RRGGBB",x1,y1,x2,y2,x3,y3,...] on a transparent 32 by 32 grid, coordinates 1 through 31. Draw recognizable silhouettes with interior details. JSON is ONLY a planning document, never a runtime rules contract. Invent unique mechanics, levels, characters, buildings, physics, AI and interface systems as required. For large worlds design seamless deterministic chunk streaming, origin rebasing if needed, LOD, pooled entities, culling, procedural content and persistent world changes; don't allocate the whole map. Include landmarks, travel, distinct regions, interiors where asked, and meaningful activities, not empty terrain. For Tessera assets choose objects that benefit from pixel sprites (items, icons, decals, 2D art, voxel references); each prompt should be a simple English object description, typically 2–7 words, e.g. "red lunar rover side view". No style/size/transparency boilerplate. Assets may be used as texture, UI, sprite or voxel source; geometry must be independently designed for 3D. Honor requested visual style, platforms and explicit requirements. Do not invent limitations from other games. Keep this JSON brief. One sentence per field. Use only essential assets within the budget. Skip polygon data when drawAssets is false. Never include game code in this plan. Plan realistic technical scope without silently dropping user features.`;
+const CODE_PROMPT=`You are a senior game development studio. Produce the ENTIRE original playable game as one HTML document, beginning <!doctype html> and ending </html>. Output HTML only, no Markdown or JSON. Fit a complete, playable implementation into this response. Prefer functions and procedural data over repetition. Close every script and end with the closing HTML tag. Write custom JavaScript and CSS directly for this game. There is NO template, preset, predefined rule engine, entity cap, terrain cap or gameplay schema. Implement actual requested mechanics, unique environments, vehicles, buildings, character designs, levels, weather, interactions, missions, physics, AI, upgrades and polished UI as appropriate. Do not fake features with labels or empty buttons. Use realistic procedural models and materials rather than scattered emoji or untextured boxes when realistic 3D is requested.
 Runtime: Bundled global THREE is injected before your code by PixelForge; use standard global Three API, no import or CDN scripts. Canvas 2D, Web Audio and browser DOM APIs are available. No external network, images, scripts, modules, fetch, or remote dependencies in generated games. A generated game runs in a sandbox, so don't access parent DOM, localStorage or IndexedDB. Bind every generated ID to its planned gameplay role. Never scatter emoji or random decorations. Reuse await PF.image(id) for drawImage and await PF.texture(id) for shared THREE.SpriteMaterial or transparent decal maps on signs, pickups and billboards. Keep solid 3D objects as geometry. PF.assets[id] contains data URLs, with graceful fallback when a sprite wasn't generated. The actual images are injected at launch; do not copy base64 or invent IDs. Use window.PF.load() (Promise resolving saved state or null) and window.PF.save(state) for JSON-safe game state. Optionally call window.PF.ready() when first rendered. Use no secrets. Test keyboard/mouse/touch and responsive layout. Pause when appropriate; show controls and mission tracker. Avoid giant static arrays or synchronous world-building loops.
 For massive worlds: implement deterministic chunk coordinates and lazy creation/deletion around the player; bounded render distance, LOD, reuse geometry/materials, instancing, terrain continuity at seams, persistent modifications, varied regions, meaningful landmarks and a practical navigation system. Make world scale much bigger than the rendered region, ensure movement spans regions without teleporting. Choose settings compatible with an 8 GB Chromebook. For racing or space or other specialized games, implement actual genre-specific physics and movement. Use a main loop with capped delta time and handle resize. Code must be standalone with the injected runtime; retain all working prior features during edits except requested changes. Provide complete code, no placeholders, ellipses or TODOs. Before output, inspect code paths, controls, game initialization, progression, draw loop, save/load and possible exceptions.`;
 function parsePlan(raw){let stripped=raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi,'');let p=JSON.parse(stripped);if(!p||Array.isArray(p)||typeof p!=='object')throw Error('Design must be a JSON object');return p}
@@ -147,28 +360,28 @@ function illustration(id,a){
  }else return null;
  return c.toDataURL();
 }
-async function paintList(ids,signal){
+async function paintList(ids,signal,assets=current.assets){
  let offline=$('device').value==='local',missing=[],fallback=0;
  try{
    for(const id of ids){
      if(signal.aborted)throw Error('Cancelled');
-     const a=current.assets[id];a.prompt=concise(a.prompt,id);
-     const duplicate=url=>Object.entries(current.assets).some(([k,v])=>k!==id&&v.data===url);
+     const a=assets[id];a.prompt=concise(a.prompt,id);
+     const duplicate=url=>Object.entries(assets).some(([k,v])=>k!==id&&v.data===url);
      let url=null,source='Tessera';
      if(!offline)try{
        if(!worker)startWorker();
-       url=await drawAsset(id,signal);
-       if(duplicate(url))url=await drawAsset(id,signal);
+       url=await drawAsset(id,signal,assets);
+       if(duplicate(url))url=await drawAsset(id,signal,assets);
      }catch(e){if(signal.aborted)throw e;offline=true;addLog('Artwork',e.message)}
      if(!url||duplicate(url)){url=illustration(id,a);source='Local polygons';fallback++}
      if(!url||duplicate(url)){missing.push(id);continue}
-     Object.assign(a,{data:url,source});renderAssets();await saveProject({silent:true});
+     Object.assign(a,{data:url,source});if(assets===current.assets)renderAssets();await saveProject({silent:true});
    }
  }finally{worker?.terminate();worker=null}
  if(missing.length)throw Error('Needs a different description or PNG for '+missing.join(', '));
  return fallback;
 }
-function manifest(){return Object.entries(current.assets).map(([id,a])=>({id,prompt:a.prompt,purpose:a.purpose,generated:!!a.data}))}
+function manifest(assets=current.assets){return Object.entries(assets).map(([id,a])=>({id,prompt:a.prompt,purpose:a.purpose,generated:!!a.data}))}
 function tesseraWorker(){let Tessera,model,activeDevice;const runtime='https://huggingface.co/cfahlgren1/tessera-small-onnx/resolve/aff5ff7803c772dda5cd9886e503f7b98442822f/web/tessera.js',base='https://huggingface.co/cfahlgren1/tessera-small-onnx/resolve/main/';async function loadRuntime(){if(Tessera)return;let response=await fetch(runtime);if(!response.ok)throw Error('Runtime download HTTP '+response.status);let url=URL.createObjectURL(new Blob([await response.text()],{type:'text/javascript'}));try{({Tessera}=await import(url))}finally{URL.revokeObjectURL(url)}}self.onmessage=async({data:{id,prompt,device}})=>{const progress=(text,percent)=>self.postMessage({kind:'progress',id,text,percent});try{if(!model||activeDevice!==device){progress('Loading Tessera model…',0);await loadRuntime();model=await Tessera.load({modelUrl:base,device,onProgress:({stage,loaded,total})=>progress(stage==='download'?'Downloading model: '+Math.round((loaded||0)/1048576)+' MB':stage==='check'?'Checking graphics compatibility…':'Preparing model…',total?Math.min(100,100*loaded/total):0)});activeDevice=device}const sprites=await model.generate(prompt,{count:1,onStep:(step,sprites)=>{progress('Denoising '+step+' / 16',step/16*100);const raw=sprites?.[0]?.rgba;if(raw?.length===1024){const frame=new Uint8ClampedArray(raw);self.postMessage({kind:'frame',id,step,rgba:frame},[frame.buffer])}}});let raw=new Uint8ClampedArray(sprites[0].rgba);if(raw.length!==1024)throw Error('Unexpected image dimensions');self.postMessage({kind:'result',id,rgba:raw},[raw.buffer])}catch(e){self.postMessage({kind:'error',id,text:e.message||String(e)})}}}
 
 function renderAssets(){let root=$('assets');root.replaceChildren();for(let [id,a] of Object.entries(current?.assets||{})){let box=document.createElement('div');box.className='asset';let label=document.createElement('strong');label.textContent=id;let img=document.createElement('img');img.alt=a.prompt;if(a.data)img.src=a.data;let input=document.createElement('input');input.value=a.prompt;input.setAttribute('aria-label','Prompt for '+id);input.onchange=()=>{a.prompt=concise(input.value,id);input.value=a.prompt;a.layers=[];autoSave()};let paint=document.createElement('button');paint.textContent=a.data?'Regenerate':'Generate';paint.onclick=()=>paintAssets([id]);let remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{if(!busy&&confirm('Remove '+id+'?')){delete current.assets[id];renderAssets();autoSave()}};const info=document.createElement('small');info.textContent=[a.purpose,a.source].filter(Boolean).join(' · ');
@@ -186,12 +399,76 @@ file.onchange=async()=>{
 const downloadArt=document.createElement('a');downloadArt.textContent='Save PNG';downloadArt.download=id+'.png';if(a.data)downloadArt.href=a.data;else downloadArt.hidden=true;
 box.append(label,img,input,paint,remove,info,file,downloadArt);root.append(box)}if(busy)for(let e of root.querySelectorAll('input,button'))e.disabled=true}
 function startWorker(){const url=URL.createObjectURL(new Blob(['('+tesseraWorker.toString()+')()'],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url)}
-function drawAsset(id,signal){return new Promise((resolve,reject)=>{if(signal.aborted)return reject(Error('Cancelled'));let done=false;const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',abort);worker.onmessage=null;worker.onerror=null;err?reject(err):resolve(data)};const abort=()=>finish(Error('Cancelled'));let timer=setTimeout(()=>finish(Error('Tessera timed out')),240000);signal.addEventListener('abort',abort,{once:true});worker.onerror=e=>finish(Error(e.message||'Tessera worker failed'));worker.onmessage=({data})=>{if(data.kind==='error')finish(Error(data.text));else if(data.kind==='result'){if(data.rgba.filter((v,i)=>i%4===3&&v>60).length<4)return finish(Error('Empty sprite'));let c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').putImageData(new ImageData(data.rgba,16,16),0,0);finish(null,c.toDataURL())}else status('Tessera / '+id+' · '+(data.text||data.kind))};worker.postMessage({id,prompt:current.assets[id].prompt,device:$('device').value})})}
+function drawAsset(id,signal,assets){return new Promise((resolve,reject)=>{if(signal.aborted)return reject(Error('Cancelled'));let done=false;const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',abort);worker.onmessage=null;worker.onerror=null;err?reject(err):resolve(data)};const abort=()=>finish(Error('Cancelled'));let timer=setTimeout(()=>finish(Error('Tessera timed out')),240000);signal.addEventListener('abort',abort,{once:true});worker.onerror=e=>finish(Error(e.message||'Tessera worker failed'));worker.onmessage=({data})=>{if(data.kind==='error')finish(Error(data.text));else if(data.kind==='result'){if(data.rgba.filter((v,i)=>i%4===3&&v>60).length<4)return finish(Error('Empty sprite'));let c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').putImageData(new ImageData(data.rgba,16,16),0,0);finish(null,c.toDataURL())}else status('Tessera / '+id+' · '+(data.text||data.kind))};worker.postMessage({id,prompt:assets[id].prompt,device:$('device').value})})}
 async function paintAssets(ids){if(busy)return;let signal=begin();try{const n=await paintList(ids,signal);status((n?n+' local drawings. ':'')+'Artwork ready. Run or export the game to use the updated images.')}catch(e){status('Artwork generation: '+e.message)}finally{end();renderAssets()}}
 $('addAssetBtn').onclick=()=>{if(busy)return;let id=$('assetId').value.trim(),prompt=$('assetPrompt').value.trim();if(!safeAssetId(id)||!prompt||Object.hasOwn(current.assets,id))return status('Enter a unique valid ID and short prompt.');current.assets[id]={prompt,purpose:'User artwork',data:null};$('assetId').value=$('assetPrompt').value='';renderAssets();autoSave()};
 $('paintAllBtn').onclick=()=>paintAssets(Object.keys(current.assets).filter(id=>!current.assets[id].data));
-async function generate(){if(busy)return;sync();if(!current.idea.trim())return status('Describe your game first.');try{apiConfig()}catch(e){return status(e.message)}stopPreview();let previous=current.code?structuredClone(current):null;let signal=begin();try{let budget=cap($('assetCount').value,1,64);status('Planning gameplay, world and assets…');let plan=parsePlan(await ask([{role:'system',content:PLAN_PROMPT},{role:'user',content:JSON.stringify({request:current.idea,worldScale:current.scale,assetBudget:budget})}],{json:true,limit:Math.min(8192,apiConfig().max),stage:'Planning',signal}));if(current.code)snapshot('Before regeneration');current.plan=plan;current.assets=planAssets(plan,budget);if(plan.title){ui.title.value=String(plan.title).slice(0,120);current.title=ui.title.value}$('plan').textContent=JSON.stringify(plan,null,2);renderAssets();await saveProject({silent:true}).catch(()=>{});let artWarning='';if($('useArt').checked){try{const n=await paintList(Object.keys(current.assets),signal);if(n)artWarning=n+" local drawings."}catch(e){if(signal.aborted)throw e;artWarning='Artwork: '+e.message+'; continuing with available art.';addLog('Artwork',artWarning)}}if(signal.aborted)throw Error('Cancelled');let raw=await ask([{role:'system',content:CODE_PROMPT},{role:'user',content:JSON.stringify({request:current.idea,worldScale:current.scale,design:plan,assets:manifest()})}],{stage:'Programming original game',signal});let code=cleanCode(raw);current.code=ui.code.value=code;await saveProject({silent:true}).catch(()=>{});status('Game generated · '+code.length.toLocaleString()+' characters. '+artWarning);runPreview()}catch(e){if(previous){current=previous;ui.title.value=current.title;ui.code.value=current.code;ui.idea.value=current.idea;ui.scale.value=current.scale;$('plan').textContent=JSON.stringify(current.plan,null,2);renderHistory();await saveProject({silent:true}).catch(()=>{})}status(signal.aborted?'Generation stopped. Saved work retained.':e.message)}finally{end();renderAssets()}}
-async function revise(repair=false){if(busy)return;sync();if(!current.code)return status('Generate or import a game first.');let instruction=repair?'Fix the reported runtime errors and any resulting initialization/controls failures; preserve existing gameplay.':$('revision').value.trim();if(!instruction)return status('Describe the AI changes you want.');try{apiConfig()}catch(e){return status(e.message)}let signal=begin();try{let raw=await ask([{role:'system',content:CODE_PROMPT},{role:'user',content:JSON.stringify({revision:instruction,originalRequest:current.idea,worldScale:current.scale,design:current.plan,assets:manifest(),diagnostics:diagnostics.slice(-40),existingHTML:current.code})}],{stage:repair?'Repairing game':'Revising entire game',signal});let code=cleanCode(raw);snapshot(repair?'Before repair':'Before AI revision');current.code=ui.code.value=code;await saveProject({silent:true}).catch(()=>{});status('Revision saved. Previous version retained.');runPreview()}catch(e){status(signal.aborted?'Revision cancelled. Existing code retained.':e.message)}finally{end();renderAssets()}}
+async function build(kind){
+ if(busy)return;
+ sync();
+ const resume=kind==='resume',editing=kind==='revise'||kind==='repair';
+ if(resume&&!current.pendingBuild)return;
+ if(kind==='code'&&!current.idea.trim())return status('Describe your game first.');
+ if(editing&&!current.code)return status('Generate or import a game first.');
+ const instruction=kind==='repair'?'Fix the reported runtime errors and initialization or control failures. Preserve existing gameplay.':$('revision').value.trim();
+ if(editing&&!instruction)return status('Describe the AI changes you want.');
+ let cfg;
+ try{cfg=apiConfig()}catch(e){return status(e.message)}
+ if(!resume&&current.pendingBuild&&!confirm('Start over and replace the unfinished draft? The current game will remain available until the new build is complete.'))return;
+ if(!resume)current.pendingBuild={
+   kind,phase:editing?kind:'plan',idea:current.idea,scale:current.scale,budget:cap($('assetCount').value,1,64),
+   art:$('useArt').checked,text:'',calls:0,log:[],notice:'',
+   ...(editing?{base:current.code,instruction,diagnostics:diagnostics.slice(-40)}:{})
+ };
+ const job=current.pendingBuild;
+ if(resume&&(job.idea!==current.idea||job.scale!==current.scale||(job.base&&job.base!==current.code))&&
+   !confirm('This draft uses an earlier brief or code version. Resume it and retain the current code in history?'))return;
+ clearTimeout(persistTimer);stopPreview();
+ const signal=begin();renderDraft();
+ try{
+   await checkpoint();
+   if(job.phase==='plan'){
+     job.plan=await writePhase(job,cfg,signal);
+     signal.throwIfAborted();
+     job.assets=planAssets(job.plan,job.budget);
+     job.phase='art';job.totalTokens=0;job.text='';job.retry='';job.finish='';
+     await checkpoint();
+   }
+   if(job.phase==='art'){
+     if(job.art){
+       const ids=Object.keys(job.assets).filter(id=>!job.assets[id].data);
+       try{
+         const n=await paintList(ids,signal,job.assets);
+         if(n)job.notice=n+(n===1?' local drawing.':' local drawings.');
+       }catch(e){
+         if(signal.aborted)throw e;
+         job.notice+=' Artwork issue. '+e.message+' Using available art.';
+       }
+     }
+     signal.throwIfAborted();job.phase='code';await checkpoint();
+   }
+   const code=await writePhase(job,cfg,signal);
+   signal.throwIfAborted();
+   snapshot(({code:'Before regeneration',revise:'Before AI revision',repair:'Before repair'})[job.kind]);
+   if(job.kind==='code'){
+     current.plan=job.plan;current.assets=job.assets;
+     current.title=ui.title.value=String(job.plan.title||current.title).slice(0,120);
+     ui.idea.value=job.idea;ui.scale.value=job.scale;
+     $('plan').textContent=JSON.stringify(job.plan,null,2);
+   }
+   current.code=ui.code.value=code;delete current.pendingBuild;
+   const saved=await saveProject({silent:true}).then(()=>true,()=>false);
+   runPreview();
+   for(const msg of job.log)addLog('DeepSeek',msg);
+   status((job.kind==='code'?'Game generated':'Revision complete')+' · '+code.length.toLocaleString()+' characters · '+job.calls+(job.calls===1?' request. ':' requests. ')+job.notice+(saved?'':' Save failed. Export a backup now.'));
+ }catch(e){
+   const saved=await saveProject({silent:true}).then(()=>true,()=>false);
+   status(phases[job.phase]+' · '+(signal.aborted?'Stopped.':e.message)+' '+(saved?'Draft saved.':'Draft in memory only. Download it before leaving.')+' Existing game unchanged.');
+ }finally{end();renderDraft();renderAssets()}
+}
+function generate(){return build('code')}
+function revise(repair=false){return build(repair?'repair':'revise')}
+$('resumeBtn').onclick=()=>build('resume');
 $('generateBtn').onclick=generate;$('reviseBtn').onclick=()=>revise();$('repairBtn').onclick=()=>revise(true);
 function runtime(token,embeddedAssets,initial,isolated){
  const images=new Map(),textures=new Map(),key='pf-save-'+token;
@@ -268,7 +545,7 @@ $('runBtn').onclick=runPreview;$('unloadBtn').onclick=stopPreview;$('fullBtn').o
 $('applyCodeBtn').onclick=async()=>{if(busy)return;try{cleanCode(ui.code.value);await saveProject({silent:true});renderHistory();runPreview()}catch(e){status(e.message)}};
 function download(content,name,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function filename(){return (current.title||'game').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'')||'game'}
-$('backupBtn').onclick=()=>{sync();download(JSON.stringify({format:'pixelforge-open-v1',project:current}),filename()+'.json','application/json')};
+$('backupBtn').onclick=()=>{sync();download(JSON.stringify({format:'pixelforge-open-v1',project:{...current,pendingBuild:undefined}}),filename()+'.json','application/json')};
 $('exportBtn').onclick=()=>{sync();try{download(buildHTML(cleanCode(current.code),'export-'+current.id,false),filename()+'.html','text/html')}catch(e){status(e.message)}};
 $('saveBtn').onclick=()=>saveProject().catch(()=>{});$('newBtn').onclick=async()=>{if(busy)return;clearTimeout(persistTimer);await saveProject({silent:true}).catch(()=>{});loadProject(makeProject());tab('edit')};
 $('deleteBtn').onclick=async()=>{if(busy||!confirm('Delete this project and all its history? Export a backup first if needed.'))return;try{clearTimeout(persistTimer);await tx('readwrite',s=>s.delete(current.id));projects=projects.filter(p=>p.id!==current.id);loadProject(projects[0]||makeProject());renderProjects()}catch(e){status(e.message)}};
@@ -304,7 +581,7 @@ const classicLines=[
 "\u003ctextarea id=wish rows=4 placeholder=\"Build a floating harbor where I grow fuel plants, trade with airship captains and race through the islands. Let me spend winnings to defend my farm from pirates.\">\u003c/textarea>\n",
 "\u003cdiv class=row>\u003cbutton class=go id=generate>Generate 3D world ↗\u003c/button>\u003cbutton id=sampleWorld>Play offline showcase\u003c/button>\u003cbutton id=abortWorld hidden>Stop\u003c/button>\u003cbutton id=clearWorld hidden>New world\u003c/button>\u003c/div>\n",
 "\u003cp id=brief>DeepSeek designs geometry, terrain, characters and linked rules. Set your key in AI settings. The showcase is handcrafted and works offline.\u003c/p>\n",
-"\u003cdiv class=row>\u003clabel>\u003cspan>\u003cinput type=checkbox id=useT checked> Tessera item art\u003c/span>\u003c/label>\u003clabel>Sprite limit\u003cinput id=artCount type=number min=1 max=32 value=8 style=\"width:95px\">\u003c/label>\u003clabel>Output ceiling\u003cinput id=ceiling type=number min=2048 max=150000 value=150000 style=\"width:122px\">\u003c/label>\u003csmall>Per request · provider charges apply · one repair attempt if needed\u003c/small>\u003c/div>\n",
+"\u003cdiv class=row>\u003clabel>\u003cspan>\u003cinput type=checkbox id=useT checked> Tessera item art\u003c/span>\u003c/label>\u003clabel>Sprite limit\u003cinput id=artCount type=number min=1 max=32 value=8 style=\"width:95px\">\u003c/label>\u003clabel>Output tokens per response\u003cinput id=ceiling type=number min=2048 max=393216 value=150000 style=\"width:122px\">\u003c/label>\u003csmall id=worldLimit>\u003c/small>\u003csmall>Charges apply. Up to one continuation per request and one world repair.\u003c/small>\u003c/div>\n",
 "\u003cdetails id=blue>\u003csummary>World blueprint · inspect, edit or play JSON\u003c/summary>\u003ctextarea id=sheet rows=12 spellcheck=false>\u003c/textarea>\u003cdiv class=row>\u003cbutton id=compile>Save as new world &amp; play\u003c/button>\u003cbutton id=repaint>Generate sprite pack\u003c/button>\u003c/div>\u003cdiv id=previews class=row>\u003c/div>\u003c/details>\n",
 "\u003c/article>\n",
 "\u003cbutton style=\"margin-bottom:14px\" onclick=\"studio.hidden=!studio.hidden\">24-mode arcade builder ▾\u003c/button>\n",
@@ -396,7 +673,7 @@ const classicLines=[
 "function tesseraWorker(){let Tessera,model,activeDevice;const runtime='https://huggingface.co/cfahlgren1/tessera-small-onnx/resolve/aff5ff7803c772dda5cd9886e503f7b98442822f/web/tessera.js',base='https://huggingface.co/cfahlgren1/tessera-small-onnx/resolve/main/';async function loadRuntime(){if(Tessera)return;let response=await fetch(runtime);if(!response.ok)throw Error('Runtime download HTTP '+response.status);let url=URL.createObjectURL(new Blob([await response.text()],{type:'text/javascript'}));try{({Tessera}=await import(url))}finally{URL.revokeObjectURL(url)}}self.onmessage=async({data:{id,prompt,device}})=>{const progress=(text,percent)=>self.postMessage({kind:'progress',id,text,percent});try{if(!model||activeDevice!==device){progress('Loading Tessera model…',0);await loadRuntime();model=await Tessera.load({modelUrl:base,device,onProgress:({stage,loaded,total})=>progress(stage==='download'?'Downloading model: '+Math.round((loaded||0)/1048576)+' MB':stage==='check'?'Checking graphics compatibility…':'Preparing model…',total?Math.min(100,100*loaded/total):0)});activeDevice=device}const sprites=await model.generate(prompt,{count:1,onStep:(step,sprites)=>{progress('Denoising '+step+' / 16',step/16*100);const raw=sprites?.[0]?.rgba;if(raw?.length===1024){const frame=new Uint8ClampedArray(raw);self.postMessage({kind:'frame',id,step,rgba:frame},[frame.buffer])}}});let raw=new Uint8ClampedArray(sprites[0].rgba);if(raw.length!==1024)throw Error('Unexpected image dimensions');self.postMessage({kind:'result',id,rgba:raw},[raw.buffer])}catch(e){self.postMessage({kind:'error',id,text:e.message||String(e)})}}}\n",
 "\n",
 "function paint(k){return new Promise((resolve,reject)=>{worker?.terminate();let timeout=setTimeout(()=>{worker?.terminate();reject(Error('Art generation timed out'))},180000);let url=URL.createObjectURL(new Blob(['('+tesseraWorker.toString()+')()'],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);statusLine.textContent='Starting Tessera…';worker.onmessage=({data:d})=>{if(d.text)statusLine.textContent=d.text;if(d.kind=='error'){clearTimeout(timeout);reject(Error(d.text));}if(d.kind=='result'){let a=document.createElement('canvas');a.width=a.height=16;a.getContext('2d').putImageData(new ImageData(d.rgba,16,16),0,0);images[k]=a.toDataURL();artUI();statusLine.textContent='Ready';clearTimeout(timeout);resolve();worker.terminate()}};worker.onerror=()=>{clearTimeout(timeout);reject(Error('Worker failed. Check network and device.'))};worker.postMessage({id:1,prompt:$('f'+k).value.split(/\\s+/).slice(0,9).join(' '),device:device.value})})}artUI()\n",
-"async function design(c){if(!key.value.trim()){prefs.open=true;throw Error('Enter a DeepSeek key first.')}let r=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key.value.trim(),'Content-Type':'application/json'},body:JSON.stringify({model:model.value,messages:[{role:'system',content:'Return one JSON object. Design an original playable variation using exactly one supported genre m. Available genres and fixed mechanics '+JSON.stringify(D.map(([n,,h],m)=>[m,n,h,defaults[m]]))+' . Last number is typical goal. If multiple types are requested return follow (JSON array of up to five integer genre indices AFTER the opening m; stages are sequential with fresh resources, never simultaneous). Return m, intro (short mission matching supported rules), unsupported (string of requests outside these capabilities), quiz (for educational games create diverse arrays [question,correct,wrong,wrong] all strings), and these keys with listed types/options/defaults/limits '+JSON.stringify(spec)+'. Create rules, up to 8 one-time milestones {when:progress|damage|time,at:positive integer progress points or hits or seconds,give:heal|speed|freeze|power|coins|shield,amount:1 to 20,text:short reward message}. Speed and freeze use seconds, power adds attack or drill or idle strength. Only use rewards the current genre uses. Use short hero and item prompts under 8 words each. Pick a useful trigger and effect. Respect fixed genre when supplied.'},{role:'user',content:JSON.stringify({idea:idea.value,fixedGenre:+genre.value\u003c0?null:+genre.value,settings:c})}],max_tokens:150000,response_format:{type:'json_object'}}),signal:AbortSignal.timeout(1200000)});if(!r.ok)throw Error('DeepSeek HTTP '+r.status);let a=JSON.parse((await r.json()).choices[0].message.content);if(!Number.isInteger(a.m)||!D[a.m])throw Error('Invalid genre returned');if(String(a.unsupported||\"\").trim()&&!confirm('Outside engine support: '+a.unsupported+'\\nCreate the supported version?'))return null;return {...valid({...c,...a,m:+genre.value\u003c0?a.m:+genre.value}),follow:chapters(a.follow)}}\n",
+"async function design(c){if(!key.value.trim()){prefs.open=true;throw Error('Enter a DeepSeek key first.')}const messages=[{role:'system',content:'Return one JSON object. Design an original playable variation using exactly one supported genre m. Available genres and fixed mechanics '+JSON.stringify(D.map(([n,,h],m)=>[m,n,h,defaults[m]]))+' . Last number is typical goal. If multiple types are requested return follow (JSON array of up to five integer genre indices AFTER the opening m; stages are sequential with fresh resources, never simultaneous). Return m, intro (short mission matching supported rules), unsupported (string of requests outside these capabilities), quiz (for educational games create diverse arrays [question,correct,wrong,wrong] all strings), and these keys with listed types/options/defaults/limits '+JSON.stringify(spec)+'. Create rules, up to 8 one-time milestones {when:progress|damage|time,at:positive integer progress points or hits or seconds,give:heal|speed|freeze|power|coins|shield,amount:1 to 20,text:short reward message}. Speed and freeze use seconds, power adds attack or drill or idle strength. Only use rewards the current genre uses. Use short hero and item prompts under 8 words each. Pick a useful trigger and effect. Respect fixed genre when supplied.'},{role:'user',content:JSON.stringify({idea:idea.value,fixedGenre:+genre.value\u003c0?null:+genre.value,settings:c})}];const a=JSON.parse(await askWorld(messages,AbortSignal.timeout(1200000),text=>make.textContent=text));if(!Number.isInteger(a.m)||!D[a.m])throw Error('Invalid genre returned');if(String(a.unsupported||\"\").trim()&&!confirm('Outside engine support: '+a.unsupported+'\\nCreate the supported version?'))return null;return {...valid({...c,...a,m:+genre.value\u003c0?a.m:+genre.value}),follow:chapters(a.follow)}}\n",
 "make.onclick=async()=>{make.disabled=true;make.textContent=\"Building…\";try{let parts=idea.value.split(/\\b(?:and )?then\\b/i);let c={m:+genre.value\u003c0?guess(parts[0]):+genre.value,rules:edit?.c.rules,quiz:edit?.c.quiz,intro:edit?.c.intro};for(let k in spec)c[k]=$('f'+k).value;c=valid(c);if(engine.selectedIndex)c=await design(c);if(!c)return;let follow=chain.length?[...chain]:c.follow||parts.slice(1,6).map(guess);delete c.follow;if(autoArt.checked){tune.open=true;fill(c);try{await paint('hero');await paint('item')}catch(e){note(e.message+' · Using built-in shapes')}}c.title=c.title||idea.value.slice(0,42)||D[c.m][1];let g={follow,id:edit?.id||crypto.randomUUID(),c,prompt:idea.value,dim:dim.value,images:{...images},fav:edit?.fav};if(edit){g.previous={...edit,previous:null};if(JSON.stringify(follow)==JSON.stringify(edit.follow||[])&&JSON.stringify({...c,title:''})==JSON.stringify({...edit.c,title:''})){g.save=edit.save;g.chapter=edit.chapter}else if(edit.save&&!confirm('Rule changes restart this run. You can restore the previous version. Continue?'))return}save(g);resetForm();start(g)}catch(e){note(e.message)}finally{make.disabled=false;make.textContent=edit?\"Save & play\":\"Create & play ↗\"}}\n",
 "function save(g,refresh=true){g.time=Date.now();all=[g,...all.filter(x=>x.id!=g.id)];if(db){try{db.transaction('games','readwrite').objectStore('games').put(g).onerror=()=>note('Save failed. Export a backup.')}catch{note('Save failed. Export a backup.')}}if(refresh)list()}\n",
 "let req=indexedDB.open('PixelForgeArcade2',1);req.onupgradeneeded=()=>req.result.createObjectStore('games',{keyPath:'id'});req.onerror=()=>note('Storage unavailable. Export before closing.');req.onsuccess=()=>{db=req.result;let q=db.transaction('games').objectStore('games').getAll();q.onsuccess=()=>{all.push(...q.result.filter(g=>!all.some(v=>v.id==g.id)));list()}}\n",
@@ -583,17 +860,128 @@ const classicLines=[
 "if(errors.length)throw Error(errors.join('; '))\n",
 "return {title:str(raw.title||'Frontier'),mission:str(raw.mission,300),limits:str(raw.limits,500),size,hero:raw.hero,spawn:pt(raw.spawn),speed:num(raw.speed??7,2,24),sky:color(raw.sky,'#96cfff'),soil:color(raw.soil,'#68a575'),sun:color(raw.sun,'#fff3cf'),items,models,objects,rules,goals,zones:arr(raw.zones,32).map(a=>({x:pos(a.x),z:pos(a.z),r:num(a.r??16,2,160),height:num(a.height??0,-8,8),color:color(a.color)})),roads:arr(raw.roads,32).map(a=>({points:arr(a.points,64).map(pt),width:num(a.width??3,.4,16),color:color(a.color,'#b69578')}))}\n",
 "}\n",
-"async function askWorld(messages){\n",
-"let r=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',signal:aborter.signal,headers:{Authorization:'Bearer '+key.value.trim(),'Content-Type':'application/json'},body:JSON.stringify({model:model.value.trim(),max_tokens:Math.round(num(ceiling.value,2048,150000)),response_format:{type:'json_object'},stream:true,messages})})\n",
-"if(!r.ok)throw Error('DeepSeek HTTP '+r.status)\n",
-"let reader=r.body.getReader(),decoder=new TextDecoder(),buf='',answer='',reason=0\n",
-"for(;;){let {value,done}=await reader.read();buf+=decoder.decode(value,{stream:!done});let lines=buf.split('\\n');buf=lines.pop();if(done&&buf)lines.push(buf)\n",
-"for(let line of lines){if(!line.startsWith('data:')||line.includes('[DONE]'))continue;let j=JSON.parse(line.slice(5));if(j.error)throw Error('API stream error');let a=j.choices?.[0];if(a?.finish_reason=='length')throw Error('Output truncated. Try a smaller world.');answer+=a?.delta?.content||'';reason+=a?.delta?.reasoning_content?.length||0}\n",
-"info('Designing world · '+reason.toLocaleString()+' planning characters · '+answer.length.toLocaleString()+' JSON characters');if(done)break}\n",
-"return answer.trim().replace(/^```(?:json)?|```$/gi,'')\n",
+"// DeepSeek chat completions. Store only visible output, never keys or reasoning.\n",
+"const MAX_OUTPUT=393216;\n",
+"function outputLimit(field){\n",
+" const n=Number(field.value)||Number(field.defaultValue);\n",
+" return Math.max(2048,Math.min(MAX_OUTPUT,Math.floor(n)));\n",
+"}\n",
+"function configureLimit(field,help){\n",
+" const update=()=>{\n",
+"   const n=outputLimit(field),adjusted=n!==Number(field.value);\n",
+"   help.textContent=(adjusted?'Adjusted to ':'Up to ')+n.toLocaleString()+' tokens per response. DeepSeek maximum 393,216.';\n",
+"   help.classList.toggle('warning',adjusted);\n",
+" };\n",
+" field.addEventListener('input',update);\n",
+" field.addEventListener('change',()=>{update();field.value=outputLimit(field)});\n",
+" update();\n",
+"}\n",
+"function apiFailure(code){\n",
+" const detail={400:'Check the model, request size and remaining context.',401:'Check your API key in settings.',402:'Check your DeepSeek balance.',403:'Access denied.',422:'Check your model and request settings.',429:'Rate limited. Wait before trying again.'};\n",
+" return Error('DeepSeek HTTP '+code+'. '+(detail[code]||'Try again later.'));\n",
+"}\n",
+"// A prefix can end inside a string or even a word. Keep every character intact.\n",
+"async function readPart(cfg,messages,{json,prefix='',signal,update}){\n",
+" signal.throwIfAborted();\n",
+" const input=prefix?[...messages,{role:'assistant',content:prefix,prefix:true}]:messages;\n",
+" const body={model:cfg.model,messages:input,max_tokens:cfg.max,stream:true,thinking:{type:'disabled'}};\n",
+" // Only a fresh JSON document should use JSON mode. A suffix is not a JSON document.\n",
+" if(json&&!prefix)body.response_format={type:'json_object'};\n",
+" const request=url=>fetch(url,{method:'POST',redirect:'error',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.key},body:JSON.stringify(body)});\n",
+" let res=await request(prefix?'https://api.deepseek.com/beta/chat/completions':'https://api.deepseek.com/chat/completions');\n",
+" let plain=false;\n",
+" if(prefix&&[400,404,405,422].includes(res.status)){\n",
+"   // Older routes without prefix support can still return the missing suffix.\n",
+"   plain=true;\n",
+"   body.messages=[...messages,{role:'assistant',content:prefix},{role:'user',content:'The response stopped mid-file. Output ONLY the missing '+(json?'JSON':'HTML')+' suffix, starting at the very next character. No repeated text, explanation or Markdown.'}];\n",
+"   res=await request('https://api.deepseek.com/chat/completions');\n",
+" }\n",
+" if(!res.ok)throw apiFailure(res.status);\n",
+" if(!res.body)throw Error('DeepSeek returned no stream.');\n",
+" let text='',finish='',buffer='',done=false,usage=null,reason=0,last=0;\n",
+" const reader=res.body.getReader(),decoder=new TextDecoder();\n",
+" function publish(force=false){\n",
+"   const now=performance.now();\n",
+"   if(force||now-last>150){last=now;update(text,reason)}\n",
+" }\n",
+" function line(value){\n",
+"   if(!value.startsWith('data:'))return;\n",
+"   const raw=value.slice(5).trim();\n",
+"   if(!raw)return;\n",
+"   if(raw==='[DONE]'){done=true;return}\n",
+"   const data=JSON.parse(raw);\n",
+"   if(data.error)throw Error('DeepSeek reported a streaming error.');\n",
+"   if(data.usage)usage=data.usage;\n",
+"   const c=data.choices?.[0];\n",
+"   if(!c)return;\n",
+"   text+=c.delta?.content??c.message?.content??'';\n",
+"   reason+=(c.delta?.reasoning_content||'').length;\n",
+"   if(c.finish_reason)finish=c.finish_reason;\n",
+"   publish();\n",
+" }\n",
+" try{\n",
+"   while(!done){\n",
+"     const chunk=await reader.read();\n",
+"     buffer+=decoder.decode(chunk.value,{stream:!chunk.done});\n",
+"     const lines=buffer.split(/\\r?\\n/);buffer=lines.pop();\n",
+"     for(const l of lines)line(l);\n",
+"     if(chunk.done){if(buffer.trim())line(buffer);break}\n",
+"   }\n",
+" }catch(e){\n",
+"   // A dropped connection may end mid-event. Reuse only fully decoded deltas.\n",
+"   if(signal.aborted||!text||!(e instanceof TypeError||e instanceof SyntaxError))throw e;\n",
+"   finish='interrupted';\n",
+" }finally{\n",
+"   publish(true);\n",
+"   reader.cancel().catch(()=>{});\n",
+" }\n",
+" signal.throwIfAborted();\n",
+" if(finish&&!['stop','length','interrupted'].includes(finish))throw Error('DeepSeek stopped ('+finish+'). Review the request.');\n",
+" return {text,finish,plain,usage};\n",
+"}\n",
+"function combine(prefix,suffix,plain,json){\n",
+" if(!prefix)return suffix;\n",
+" if(!suffix)return prefix;\n",
+" if(suffix.startsWith(prefix))return suffix;\n",
+" // Some providers respond with a new document even when asked for a suffix.\n",
+" if(!json&&/^\\s*(?:```html\\s*)?(?:\u003c!doctype\\s+html|\u003chtml[\\s>])/i.test(suffix))return suffix;\n",
+" if(json&&/^\\s*\\{/.test(suffix)){\n",
+"   try{JSON.parse(prefix+suffix);return prefix+suffix}catch{}\n",
+"   try{JSON.parse(suffix);return suffix}catch{}\n",
+" }\n",
+" // The beta prefix endpoint preserves literal repeated code. De-duplicate\n",
+" // overlapping lines only when using the conventional chat fallback.\n",
+" if(plain){\n",
+"   suffix=suffix.replace(/^\\s*```(?:html|json|js|javascript)?\\s*\\n/i,'');\n",
+"   for(let n=Math.min(prefix.length,suffix.length,2048);n>=16;n--){\n",
+"     if(prefix.endsWith(suffix.slice(0,n)))return prefix+suffix.slice(n);\n",
+"   }\n",
+" }\n",
+" return prefix+suffix;\n",
+"}\n",
+"configureLimit($('ceiling'),$('worldLimit'));\n",
+"async function askWorld(messages,signal=aborter.signal,report=info){\n",
+" const cfg={key:key.value.trim(),model:model.value.trim()||'deepseek-flash',max:outputLimit($('ceiling'))};\n",
+" $('ceiling').value=cfg.max;\n",
+" let prefix='';\n",
+" for(let i=0;i\u003c2;i++){\n",
+"   const progress=(i?'Finishing':'Designing')+' · '+cfg.max.toLocaleString()+' tokens per response';\n",
+"   report(progress);\n",
+"   const part=await readPart(cfg,messages,{json:true,prefix,signal,update:text=>report(progress+' · '+(prefix.length+text.length).toLocaleString()+' characters')});\n",
+"   const assembled=combine(prefix,part.text,part.plain,true);\n",
+"   const raw=assembled.trim().replace(/^```(?:json)?|```$/gi,'');\n",
+"   try{JSON.parse(raw);return raw}catch{}\n",
+"   if(i===1||part.finish==='stop'&&raw.endsWith('}'))return raw;\n",
+"   prefix=raw.startsWith('{')?assembled:'';\n",
+" }\n",
 "}\n",
 "function showPack(){previews.replaceChildren();for(let [k,v] of Object.entries(pack)){let i=new Image;i.src=v;i.width=60;i.title=k;i.style.imageRendering='pixelated';previews.append(i)}}\n",
-"function concise(raw,id){\n const words=String(raw||'').toLowerCase().replace(/\\b(?:please|draw|create|generate|make|a|an|the|of|with|pixel|art|emoji|sprite|icon|transparent|background|beautiful|detailed|image|generic|object)\\b/g,' ').match(/[a-z0-9-]+/g)||[];\n const name=id.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]/g,' ').toLowerCase();\n return (words.length\u003c2?name+' '+(words[0]||'side view'):words.join(' ')).trim().split(/\\s+/).slice(0,7).join(' ');\n}\nasync function drawPack(w){let keys=[...new Set([...w.objects.map(a=>a.art).filter(Boolean),...Object.keys(w.items)])].slice(0,num(artCount.value,1,32))\n",
+"function concise(raw,id){\n",
+" const words=String(raw||'').toLowerCase().replace(/\\b(?:please|draw|create|generate|make|a|an|the|of|with|pixel|art|emoji|sprite|icon|transparent|background|beautiful|detailed|image|generic|object)\\b/g,' ').match(/[a-z0-9-]+/g)||[];\n",
+" const name=id.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]/g,' ').toLowerCase();\n",
+" return (words.length\u003c2?name+' '+(words[0]||'side view'):words.join(' ')).trim().split(/\\s+/).slice(0,7).join(' ');\n",
+"}\n",
+"async function drawPack(w){let keys=[...new Set([...w.objects.map(a=>a.art).filter(Boolean),...Object.keys(w.items)])].slice(0,num(artCount.value,1,32))\n",
 "let url=URL.createObjectURL(new Blob(['('+tesseraWorker.toString()+')()'],{type:'text/javascript'}))\n",
 "try{paintWorker=new Worker(url)\n",
 "for(let k of keys){if(aborter.signal.aborted)throw Error('Cancelled');if(!w.items[k])continue;let prompt=w.items[k].art\n",
